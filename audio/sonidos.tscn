@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/sonidos.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/aviso_llamada.wav" id="2"]
+[ext_resource type="AudioStream" path="res://audio/golpe.wav" id="3"]
+[ext_resource type="AudioStream" path="res://audio/cambio_estado.wav" id="4"]
+[ext_resource type="AudioStream" path="res://audio/confusion.wav" id="5"]
+
+[node name="Sonidos" type="Node"]
+script = ExtResource("1")
+
+[node name="AvisoLlamada" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+
+[node name="Golpe" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+
+[node name="CambioEstado" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -4.0
+
+[node name="Confusion" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -3.0

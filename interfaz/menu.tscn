@@ -1,7 +1,136 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://interfaz/menu.gd" id="1"]
+[ext_resource type="Theme" path="res://interfaz/tema.tres" id="2"]
+
 [node name="Menu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.14, 0.2, 1)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Columna" type="VBoxContainer" parent="Centro"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Titulo" type="Label" parent="Centro/Columna"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Robot Heist"
+horizontal_alignment = 1
+
+[node name="Lema" type="Label" parent="Centro/Columna"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Entre todos roban un robot. Solo uno se lo queda."
+horizontal_alignment = 1
+
+[node name="Separador" type="Control" parent="Centro/Columna"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Paneles" type="HBoxContainer" parent="Centro/Columna"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="PanelAcciones" type="PanelContainer" parent="Centro/Columna/Paneles"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="Acciones" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Crear" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Crear partida"
+
+[node name="EtiquetaIp" type="Label" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+layout_mode = 2
+text = "IP del anfitrión"
+
+[node name="FilaUnirse" type="HBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Ip" type="LineEdit" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/FilaUnirse"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1"
+
+[node name="Unirse" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/FilaUnirse"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 48)
+layout_mode = 2
+text = "Unirse"
+
+[node name="Salir" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Salir"
+
+[node name="PanelControles" type="PanelContainer" parent="Centro/Columna/Paneles"]
+layout_mode = 2
+
+[node name="Columna" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelControles"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="Centro/Columna/Paneles/PanelControles/Columna"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Controles"
+
+[node name="Controles" type="GridContainer" parent="Centro/Columna/Paneles/PanelControles/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="Aviso" type="VBoxContainer" parent="Centro/Columna"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+
+[node name="Estado" type="Label" parent="Centro/Columna/Aviso"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Cancelar" type="Button" parent="Centro/Columna/Aviso"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Cancelar"
+
+[node name="Error" type="Label" parent="Centro/Columna/Aviso"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
