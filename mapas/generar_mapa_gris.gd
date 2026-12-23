@@ -1,6 +1,7 @@
 extends SceneTree
 ## Genera mapa_gris.tscn y su malla de navegacion. Sobrescribe ambos archivos:
-## los cambios se hacen aqui, no en la escena.
+## los cambios se hacen aqui, no en la escena. Aqui van las colisiones y las rutas;
+## el aspecto lo pone generar_vestido.gd, sin tocarlas.
 ##
 ##   ../Godot_v4.7.1-stable_win64_console.exe --headless --path . --script res://mapas/generar_mapa_gris.gd
 ##
@@ -43,26 +44,12 @@ const FOSO_Z2 := 12.2
 ## Recast deja la malla entre 0,3 y 0,4 m por encima del suelo; se baja al guardarla.
 const DESFASE_MALLA := 0.3
 
-const COLORES: Dictionary = {
-	"suelo": Color(0.62, 0.63, 0.65),
-	"muro": Color(0.33, 0.35, 0.39),
-	"azul": Color(0.30, 0.52, 0.85),
-	"naranja": Color(0.92, 0.52, 0.20),
-	"violeta": Color(0.62, 0.42, 0.80),
-	"escalon": Color(0.95, 0.82, 0.25),
-	"trepable": Color(0.25, 0.75, 0.35),
-	"foso": Color(0.75, 0.12, 0.10),
-	"norte": Color(0.45, 0.55, 0.72),
-	"este": Color(0.74, 0.56, 0.42),
-	"sur": Color(0.72, 0.44, 0.44),
-	"oeste": Color(0.44, 0.64, 0.62),
-}
+const Vestido := preload("res://mapas/generar_vestido.gd")
 
 var _raiz: Node3D
 var _region: NavigationRegion3D
 var _geometria: Node3D
 var _enlaces: Node3D
-var _materiales: Dictionary = {}
 var _solidos: Array[Dictionary] = []
 
 
@@ -96,6 +83,7 @@ func _generar() -> void:
 	await physics_frame
 	_region.bake_navigation_mesh(false)
 	_limpiar_malla(_region.navigation_mesh)
+	Vestido.new().vestir(_raiz, _solidos, _dentro_de_solido)
 	var malla: NavigationMesh = _region.navigation_mesh
 	var error: Error = ResourceSaver.save(malla, RUTA_MALLA)
 	malla.take_over_path(RUTA_MALLA)
@@ -157,24 +145,6 @@ func _crear_suelo() -> void:
 	_caja("SueloSur", "suelo", -b, b, -8, 0, FOSO_Z2, b)
 	_caja("SueloOeste", "suelo", -b, FOSO_X1, -8, 0, FOSO_Z1, FOSO_Z2)
 	_caja("SueloEste", "suelo", FOSO_X2, b, -8, 0, FOSO_Z1, FOSO_Z2)
-	# Fondo solo visual: quien cae sigue hasta la zona fuera_del_mapa.
-	_franja("FondoFoso", FOSO_X1, FOSO_X2, FOSO_Z1, FOSO_Z2, -7.9)
-	# Borde pintado para ver el foso desde la altura del jugador.
-	_franja("BordeFosoNorte", FOSO_X1 - 0.4, FOSO_X2, FOSO_Z1 - 0.4, FOSO_Z1, 0.01)
-	_franja("BordeFosoSur", FOSO_X1 - 0.4, FOSO_X2, FOSO_Z2, FOSO_Z2 + 0.4, 0.01)
-	_franja("BordeFosoOeste", FOSO_X1 - 0.4, FOSO_X1, FOSO_Z1, FOSO_Z2, 0.01)
-
-
-## Plano horizontal rojo sin colision.
-func _franja(nombre: String, x1: float, x2: float, z1: float, z2: float, y: float) -> void:
-	var franja := MeshInstance3D.new()
-	franja.name = nombre
-	var plano := PlaneMesh.new()
-	plano.size = Vector2(x2 - x1, z2 - z1)
-	franja.mesh = plano
-	franja.material_override = _material("foso")
-	franja.position = Vector3((x1 + x2) / 2.0, y, (z1 + z2) / 2.0)
-	_geometria.add_child(franja)
 
 
 func _crear_alturas() -> void:
@@ -287,20 +257,22 @@ func _crear_ambiente() -> void:
 	var entorno := WorldEnvironment.new()
 	entorno.name = "Entorno"
 	var ajustes := Environment.new()
-	ajustes.background_mode = Environment.BG_SKY
-	ajustes.sky = Sky.new()
-	ajustes.sky.sky_material = ProceduralSkyMaterial.new()
+	# Nave cerrada: fondo oscuro, relleno neutro en toda sombra y claraboyas calidas.
+	ajustes.background_mode = Environment.BG_COLOR
+	ajustes.background_color = Color("0f242b")
 	ajustes.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ajustes.ambient_light_color = Color(0.80, 0.85, 0.95)
-	ajustes.ambient_light_energy = 0.4
+	ajustes.ambient_light_color = Color(0.86, 0.88, 0.92)
+	ajustes.ambient_light_energy = 0.46
 	entorno.environment = ajustes
 	_raiz.add_child(entorno)
 	var sol := DirectionalLight3D.new()
 	sol.name = "Sol"
 	sol.rotation_degrees = Vector3(-58, -35, 0)
-	sol.light_energy = 0.6
+	sol.light_color = Color("ffe4b8")
+	sol.light_energy = 0.44
 	sol.shadow_enabled = true
-	sol.directional_shadow_max_distance = 70.0
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sol.directional_shadow_max_distance = 60.0
 	_raiz.add_child(sol)
 
 
@@ -313,25 +285,14 @@ func _grupo(nombre: String, padre: Node) -> Node3D:
 	return nodo
 
 
-func _material(tipo: String) -> ShaderMaterial:
-	if not _materiales.has(tipo):
-		var material := ShaderMaterial.new()
-		material.shader = load("res://mapas/cuadricula.gdshader")
-		material.set_shader_parameter("color", COLORES[tipo])
-		_materiales[tipo] = material
-	return _materiales[tipo]
-
-
 func _caja(nombre: String, tipo: String, x1: float, x2: float, y1: float, y2: float,
 		z1: float, z2: float, trepable: bool = false) -> void:
 	var tamano := Vector3(x2 - x1, y2 - y1, z2 - z1)
-	var malla := BoxMesh.new()
-	malla.size = tamano
 	var forma := BoxShape3D.new()
 	forma.size = tamano
 	var centro := Vector3(x1 + x2, y1 + y2, z1 + z2) / 2.0
-	_solido(nombre, tipo, malla, forma, Transform3D(Basis.IDENTITY, centro), trepable)
-	_solidos.append({"caja": AABB(Vector3(x1, y1, z1), tamano), "rampa": ""})
+	_solido(nombre, forma, Transform3D(Basis.IDENTITY, centro), trepable)
+	_solidos.append({"tipo": tipo, "caja": AABB(Vector3(x1, y1, z1), tamano), "rampa": ""})
 
 
 ## Cuna maciza. Sube hacia el norte (-z) o, si no, hacia el este (+x).
@@ -340,9 +301,6 @@ func _rampa(nombre: String, tipo: String, x1: float, x2: float, y1: float, y2: f
 	var largo: float = z2 - z1 if al_norte else x2 - x1
 	var ancho: float = x2 - x1 if al_norte else z2 - z1
 	var alto: float = y2 - y1
-	var malla := PrismMesh.new()
-	malla.size = Vector3(largo, alto, ancho)
-	malla.left_to_right = 1.0
 	var forma := ConvexPolygonShape3D.new()
 	var puntos := PackedVector3Array()
 	for lado: float in [-ancho / 2.0, ancho / 2.0]:
@@ -352,23 +310,17 @@ func _rampa(nombre: String, tipo: String, x1: float, x2: float, y1: float, y2: f
 	forma.points = puntos
 	var base := Basis(Vector3.UP, PI / 2.0 if al_norte else 0.0)
 	var centro := Vector3(x1 + x2, y1 + y2, z1 + z2) / 2.0
-	_solido(nombre, tipo, malla, forma, Transform3D(base, centro), false)
-	_solidos.append({"caja": AABB(Vector3(x1, y1, z1), Vector3(x2 - x1, alto, z2 - z1)),
+	_solido(nombre, forma, Transform3D(base, centro), false)
+	_solidos.append({"tipo": tipo, "caja": AABB(Vector3(x1, y1, z1), Vector3(x2 - x1, alto, z2 - z1)),
 			"rampa": "norte" if al_norte else "este"})
 
 
-func _solido(nombre: String, tipo: String, malla: Mesh, forma: Shape3D,
-		lugar: Transform3D, trepable: bool) -> void:
+func _solido(nombre: String, forma: Shape3D, lugar: Transform3D, trepable: bool) -> void:
 	var cuerpo := StaticBody3D.new()
 	cuerpo.name = nombre
 	cuerpo.transform = lugar
 	cuerpo.collision_layer = Medidas.CAPA_MUNDO | (Medidas.CAPA_TREPABLE if trepable else 0)
 	cuerpo.collision_mask = 0
-	var visible_3d := MeshInstance3D.new()
-	visible_3d.name = "Malla"
-	visible_3d.mesh = malla
-	visible_3d.material_override = _material(tipo)
-	cuerpo.add_child(visible_3d)
 	var colision := CollisionShape3D.new()
 	colision.name = "Forma"
 	colision.shape = forma
