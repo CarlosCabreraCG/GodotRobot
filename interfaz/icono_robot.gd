@@ -1,33 +1,45 @@
 extends Control
-## Dibuja una forma distinta por cada estado del robot, ademas del color.
+## Ficha con el color del estado del robot y una forma distinta para cada uno.
 
-const COLORES: Dictionary[Tipos.EstadoRobot, Color] = {
-	Tipos.EstadoRobot.BOVEDA: Color(0.72, 0.75, 0.8),
-	Tipos.EstadoRobot.ESPERA: Color(1.0, 1.0, 1.0),
-	Tipos.EstadoRobot.SIGUIENDO: Color(0.4, 0.9, 0.5),
-	Tipos.EstadoRobot.LLAMADO: Color(1.0, 0.8, 0.2),
-	Tipos.EstadoRobot.APAGADO: Color(0.62, 0.68, 0.78),
-	Tipos.EstadoRobot.CARGADO: Color(0.4, 0.75, 1.0),
-	Tipos.EstadoRobot.CONFUNDIDO: Color(1.0, 0.5, 0.85),
-}
+const P := preload("res://interfaz/paleta.gd")
+const Dibujo := preload("res://interfaz/dibujo.gd")
+const COLORES := P.ESTADOS
 
 var estado: Tipos.EstadoRobot = Tipos.EstadoRobot.ESPERA:
 	set(valor):
+		if estado != valor and is_inside_tree():
+			_pulsar()
 		estado = valor
 		queue_redraw()
 
+## Agranda la ficha un instante al cambiar de estado.
+var _pulso: float = 1.0:
+	set(valor):
+		_pulso = valor
+		queue_redraw()
+
+
+func _pulsar() -> void:
+	_pulso = 1.3
+	create_tween().tween_property(self, ^"_pulso", 1.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 
 func _draw() -> void:
-	# Las formas se definen en un cuadro de -1 a 1 centrado en el control.
-	var escala: float = minf(size.x, size.y) * 0.5
-	draw_set_transform(size * 0.5, 0.0, Vector2.ONE * escala)
-	var color: Color = COLORES[estado]
-	var grosor: float = 0.16
+	var lado: float = minf(size.x, size.y) * _pulso
+	var ficha: Rect2 = Rect2((size - Vector2.ONE * lado) * 0.5, Vector2.ONE * lado)
+	Dibujo.caja(get_canvas_item(), ficha, P.TINTA, 12)
+	Dibujo.caja(get_canvas_item(), ficha.grow(-3), COLORES[estado].darkened(0.4), 10)
+	Dibujo.caja(get_canvas_item(), ficha.grow_individual(-3, -3, -3, -7), COLORES[estado], 10)
+	# Las formas se definen en un cuadro de -1 a 1 centrado en la ficha.
+	var escala: float = lado * 0.31
+	draw_set_transform(size * 0.5 - Vector2(0, 2), 0.0, Vector2.ONE * escala)
+	var color: Color = P.TINTA
+	var grosor: float = 0.2
 	match estado:
 		Tipos.EstadoRobot.BOVEDA: # Candado
 			draw_arc(Vector2(0, -0.1), 0.42, PI, TAU, 24, color, grosor, true)
 			draw_rect(Rect2(-0.65, -0.1, 1.3, 0.9), color)
-			draw_circle(Vector2(0, 0.32), 0.16, Color.BLACK)
+			draw_circle(Vector2(0, 0.32), 0.16, COLORES[estado])
 		Tipos.EstadoRobot.ESPERA: # Pausa
 			draw_arc(Vector2.ZERO, 0.8, 0.0, TAU, 40, color, grosor, true)
 			draw_rect(Rect2(-0.34, -0.38, 0.22, 0.76), color)

@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Muestra el estado de la partida a partir de "Eventos". No decide reglas.
 
 const IconoRobot := preload("res://interfaz/icono_robot.gd")
+const EstiloPlaca := preload("res://interfaz/estilo_placa.gd")
 const MedidorRecarga := preload("res://interfaz/medidor_recarga.gd")
 const ListaTeclas := preload("res://interfaz/lista_teclas.gd")
 const PantallaControles := preload("res://interfaz/pantalla_controles.gd")
@@ -40,14 +41,14 @@ var _apagado_transcurrido: float = 0.0
 @onready var _aviso_barra: ProgressBar = %AvisoBarra
 @onready var _aviso_detalle: Label = %AvisoDetalle
 @onready var _mensaje: Label = %Mensaje
-@onready var _apagado: VBoxContainer = %Apagado
+@onready var _apagado: PanelContainer = %Apagado
 @onready var _apagado_barra: ProgressBar = %ApagadoBarra
 @onready var _interruptor: MedidorRecarga = %Interruptor
 @onready var _golpe: MedidorRecarga = %Golpe
 @onready var _ayuda: ListaTeclas = %Ayuda
 @onready var _opciones: VBoxContainer = %Opciones
-@onready var _direccion: Label = %Direccion
-@onready var _otras_direcciones: Label = %OtrasDirecciones
+@onready var _ip: Label = %Ip
+@onready var _otras_ip: Label = %OtrasIp
 @onready var _pantalla_controles: PantallaControles = %PantallaControles
 
 
@@ -64,7 +65,7 @@ func _ready() -> void:
 	Eventos.camara_cambiada.connect(_al_cambiar_camara)
 	%Salir.pressed.connect(Red.salir)
 	%Controles.pressed.connect(_pantalla_controles.abrir)
-	_mostrar_direccion()
+	_mostrar_ip()
 	_panel_aviso.hide()
 	_mensaje.hide()
 	_apagado.hide()
@@ -95,15 +96,15 @@ func _al_cambiar_robot(estado: Tipos.EstadoRobot, poseedor_id: int) -> void:
 
 func _actualizar_robot() -> void:
 	var es_mio: bool = _poseedor_id == Red.id_local()
-	var color: Color = IconoRobot.COLORES[_estado]
 	_icono.estado = _estado
 	_nombre_estado.text = tr("Robot: %s") % tr(NOMBRES_ESTADO[_estado])
-	_nombre_estado.modulate = color
 	_poseedor.text = tr("Lo tiene: %s") % _nombre_jugador(_poseedor_id)
-	var estilo: StyleBoxFlat = _panel_robot.get_theme_stylebox("panel").duplicate()
-	estilo.border_color = color
-	estilo.set_border_width_all(5 if es_mio else 2)
+	# El borde lleva el color del estado, y es mas grueso si el robot es mio.
+	var estilo: EstiloPlaca = _panel_robot.get_theme_stylebox("panel").duplicate()
+	estilo.contorno = IconoRobot.COLORES[_estado]
+	estilo.grosor = 6.0 if es_mio else 3.0
 	_panel_robot.add_theme_stylebox_override("panel", estilo)
+	_poseedor.theme_type_variation = &"TextoDestacado" if es_mio else &"Subtitulo"
 
 	_interruptor.bloqueado = es_mio or _estado == Tipos.EstadoRobot.BOVEDA
 	_golpe.bloqueado = es_mio and _estado == Tipos.EstadoRobot.CARGADO
@@ -117,6 +118,9 @@ func _al_avisar_llamada(llamador_id: int, duracion: float) -> void:
 	_mensaje_restante = 0.0
 	_mensaje.hide()
 	_actualizar_aviso()
+	# Destello breve para que se note aunque se mire al centro.
+	_panel_aviso.modulate = Color(1.8, 1.8, 1.8)
+	create_tween().tween_property(_panel_aviso, ^"modulate", Color.WHITE, 0.25)
 
 
 func _actualizar_aviso() -> void:
@@ -214,19 +218,19 @@ func _fila_ayuda(accion: StringName, uso: String) -> PackedStringArray:
 
 
 ## El anfitrion ve su IP para dictarla a quien no encuentre la partida.
-func _mostrar_direccion() -> void:
-	_direccion.visible = Red.es_anfitrion()
-	_otras_direcciones.hide()
-	if not _direccion.visible:
+func _mostrar_ip() -> void:
+	%PanelIp.visible = Red.es_anfitrion()
+	_otras_ip.hide()
+	if not Red.es_anfitrion():
 		return
 	var direcciones: PackedStringArray = Red.direcciones_locales()
 	if direcciones.is_empty():
-		_direccion.text = tr("Sin conexión a la red local")
+		_ip.text = tr("Sin red local")
 		return
-	_direccion.text = tr("Tu IP: %s") % direcciones[0]
+	_ip.text = direcciones[0]
 	if direcciones.size() > 1:
-		_otras_direcciones.text = tr("Si no funciona:") + "\n" + "\n".join(direcciones.slice(1))
-		_otras_direcciones.show()
+		_otras_ip.text = tr("Si no funciona:") + "\n" + "\n".join(direcciones.slice(1))
+		_otras_ip.show()
 
 
 func _mostrar_mensaje(texto: String) -> void:

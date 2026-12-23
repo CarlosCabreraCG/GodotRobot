@@ -19,6 +19,8 @@ var _libre: bool = false
 @onready var _salir: Button = %Salir
 @onready var _estado: Label = %Estado
 @onready var _error: Label = %Error
+@onready var _panel_ocupado: PanelContainer = %Ocupado
+@onready var _panel_error: PanelContainer = %PanelError
 
 
 func _ready() -> void:
@@ -57,11 +59,8 @@ func _buscar() -> void:
 
 func _mostrar_teclas() -> void:
 	var filas: Array[PackedStringArray] = [
-		PackedStringArray([Controles.texto_movimiento(), "Moverse"]),
-		PackedStringArray(["Ratón", "Mirar"]),
-	]
-	for accion: StringName in [&"saltar", &"golpear", &"robot", &"cargar", &"llamar",
-			&"camara", &"pausa"]:
+		PackedStringArray([Controles.texto_movimiento(), "Moverse"])]
+	for accion: StringName in [&"saltar", &"golpear", &"robot", &"cargar", &"llamar"]:
 		filas.append(PackedStringArray([Controles.texto(accion), Controles.NOMBRES[accion]]))
 	_teclas.mostrar(filas)
 
@@ -105,6 +104,8 @@ func _al_iniciar_partida() -> void:
 func _mostrar_ocupado(texto: String, cancelable: bool) -> void:
 	_estado.text = texto
 	_error.text = ""
+	_panel_ocupado.show()
+	_panel_error.hide()
 	_activar(false)
 	_cancelar.visible = cancelable
 	if cancelable:
@@ -115,6 +116,8 @@ func _mostrar_ocupado(texto: String, cancelable: bool) -> void:
 func _mostrar_error(texto: String) -> void:
 	_estado.text = ""
 	_error.text = "" if texto.is_empty() else "⚠ " + tr(texto)
+	_panel_ocupado.hide()
+	_panel_error.visible = not texto.is_empty()
 	_activar(true)
 	_cancelar.hide()
 

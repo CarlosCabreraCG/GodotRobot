@@ -36,7 +36,7 @@ offset_bottom = 16.0
 mouse_filter = 2
 script = ExtResource("4")
 
-[node name="Apagado" type="VBoxContainer" parent="Raiz"]
+[node name="Apagado" type="PanelContainer" parent="Raiz"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -44,24 +44,29 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -110.0
-offset_top = 40.0
-offset_right = 110.0
-offset_bottom = 84.0
+offset_left = -120.0
+offset_top = 56.0
+offset_right = 120.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_type_variation = &"PanelHud"
+
+[node name="Columna" type="VBoxContainer" parent="Raiz/Apagado"]
+layout_mode = 2
 mouse_filter = 2
 
-[node name="Texto" type="Label" parent="Raiz/Apagado"]
-theme_type_variation = &"Subtitulo"
+[node name="Texto" type="Label" parent="Raiz/Apagado/Columna"]
 layout_mode = 2
+theme_type_variation = &"Subtitulo"
 text = "Apagando el robot…"
 horizontal_alignment = 1
 
-[node name="ApagadoBarra" type="ProgressBar" parent="Raiz/Apagado"]
-theme_type_variation = &"BarraAviso"
+[node name="ApagadoBarra" type="ProgressBar" parent="Raiz/Apagado/Columna"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
+theme_type_variation = &"BarraApagado"
 max_value = 1.0
 step = 0.001
 show_percentage = false
@@ -76,6 +81,7 @@ offset_bottom = 90.0
 mouse_filter = 2
 
 [node name="PanelRobot" type="PanelContainer" parent="Raiz/Superior"]
+theme_type_variation = &"PanelHud"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
@@ -88,7 +94,7 @@ theme_type_variation = &"FilaSeparada"
 
 [node name="IconoRobot" type="Control" parent="Raiz/Superior/PanelRobot/Fila"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(52, 52)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3")
@@ -148,7 +154,7 @@ step = 0.001
 show_percentage = false
 
 [node name="AvisoDetalle" type="Label" parent="Raiz/Superior/PanelAviso/Columna"]
-theme_type_variation = &"TextoMedio"
+theme_type_variation = &"DetalleAviso"
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
@@ -157,16 +163,17 @@ horizontal_alignment = 1
 theme_type_variation = &"MensajeCentral"
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 4
 horizontal_alignment = 1
 
-[node name="Medidores" type="HBoxContainer" parent="Raiz"]
+[node name="Medidores" type="VBoxContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -130.0
-offset_right = 236.0
+offset_top = -14.0
+offset_right = 16.0
 offset_bottom = -14.0
 grow_vertical = 0
 mouse_filter = 2
@@ -183,22 +190,27 @@ layout_mode = 2
 titulo = "Golpe"
 accion = &"golpear"
 
-[node name="Ayuda" type="GridContainer" parent="Raiz"]
-theme_type_variation = &"ListaTeclas"
-unique_name_in_owner = true
+[node name="PanelAyuda" type="PanelContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -20.0
+offset_left = -16.0
 offset_top = -14.0
-offset_right = -20.0
+offset_right = -16.0
 offset_bottom = -14.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
+theme_type_variation = &"PanelHud"
+
+[node name="Ayuda" type="GridContainer" parent="Raiz/PanelAyuda"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ListaTeclas"
 columns = 2
 script = ExtResource("7")
 
@@ -209,18 +221,12 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -20.0
+offset_left = -16.0
 offset_top = 14.0
-offset_right = -20.0
-offset_bottom = 58.0
+offset_right = -16.0
+offset_bottom = 14.0
 grow_horizontal = 0
 mouse_filter = 2
-
-[node name="Salir" type="Button" parent="Raiz/Opciones"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-text = "Salir de la partida"
 
 [node name="Controles" type="Button" parent="Raiz/Opciones"]
 unique_name_in_owner = true
@@ -228,16 +234,35 @@ layout_mode = 2
 focus_mode = 0
 text = "Controles"
 
-[node name="Direccion" type="Label" parent="Raiz/Opciones"]
+[node name="Salir" type="Button" parent="Raiz/Opciones"]
 unique_name_in_owner = true
-theme_type_variation = &"TextoMedio"
 layout_mode = 2
-horizontal_alignment = 2
+focus_mode = 0
+text = "Salir de la partida"
 
-[node name="OtrasDirecciones" type="Label" parent="Raiz/Opciones"]
+[node name="PanelIp" type="PanelContainer" parent="Raiz/Opciones"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 2
+mouse_filter = 2
+theme_type_variation = &"PanelHud"
+
+[node name="Columna" type="VBoxContainer" parent="Raiz/Opciones/PanelIp"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Etiqueta" type="Label" parent="Raiz/Opciones/PanelIp/Columna"]
+layout_mode = 2
+text = "Tu IP para invitar"
+
+[node name="Ip" type="Label" parent="Raiz/Opciones/PanelIp/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"EtiquetaIp"
+horizontal_alignment = 1
+
+[node name="OtrasIp" type="Label" parent="Raiz/Opciones/PanelIp/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="PantallaControles" parent="Raiz" instance=ExtResource("8")]
 unique_name_in_owner = true

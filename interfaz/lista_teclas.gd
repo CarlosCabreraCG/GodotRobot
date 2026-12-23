@@ -17,5 +17,8 @@ func _crear_texto(texto: String, variante: StringName) -> Label:
 	etiqueta.text = texto
 	etiqueta.theme_type_variation = variante
 	if variante == &"Tecla":
-		etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		# Cada tecla se ajusta a su texto, pegada a su uso.
+		etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		etiqueta.size_flags_horizontal = Control.SIZE_SHRINK_END
+		etiqueta.custom_minimum_size.x = 32.0
 	return etiqueta

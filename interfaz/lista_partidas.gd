@@ -40,7 +40,7 @@ func _reconstruir() -> void:
 	if _partidas.is_empty():
 		var vacio: Label = Label.new()
 		vacio.text = _texto_vacio
-		vacio.theme_type_variation = &"UsoTecla"
+		vacio.theme_type_variation = &"TextoPapelSuave"
 		vacio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(vacio)
 	for partida: Dictionary in _partidas:
@@ -60,10 +60,24 @@ func _crear_boton(partida: Dictionary) -> Button:
 	if not motivo.is_empty():
 		boton.text += "   " + motivo
 	boton.disabled = not _activa or not motivo.is_empty()
+	if not boton.disabled:
+		boton.add_child(_crear_invitacion())
 	boton.set_meta(&"destino", "%s:%d" % [partida["direccion"], partida["puerto"]])
 	boton.pressed.connect(func() -> void:
 		partida_elegida.emit(partida["direccion"], partida["puerto"]))
 	return boton
+
+
+func _crear_invitacion() -> Label:
+	var entrar: Label = Label.new()
+	entrar.text = "Entrar"
+	entrar.theme_type_variation = &"TextoDestacado"
+	entrar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	entrar.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	entrar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	entrar.offset_right = -16.0
+	entrar.offset_bottom = -5.0
+	return entrar
 
 
 func _motivo_bloqueo(partida: Dictionary) -> String:

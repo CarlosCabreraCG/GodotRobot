@@ -95,7 +95,7 @@ func prueba_textos_del_hud() -> void:
 	Controles.asignar(&"robot", "tecla:80")
 	Eventos.robot_cambio.emit(Tipos.EstadoRobot.SIGUIENDO, Red.id_local())
 	Eventos.aviso_llamada.emit(2, 1.5)
-	igual(hud.get_node("%Interruptor/Anillo/Tecla").text, "K", "interruptor")
+	igual(hud.get_node("%Interruptor").get_node("%Tecla").text, "K", "interruptor")
 	igual(hud.get_node("%Ayuda").get_child(0).text, "P", "ayuda")
 	var detalle: String = hud.get_node("%AvisoDetalle").text
 	comprobar(detalle.contains("(L)") and detalle.contains("(P)"), "aviso: " + detalle)

@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://interfaz/lista_partidas.gd" id="3"]
 [ext_resource type="Script" path="res://interfaz/lista_teclas.gd" id="4"]
 [ext_resource type="PackedScene" path="res://interfaz/pantalla_controles.tscn" id="5"]
+[ext_resource type="Script" path="res://interfaz/fondo_menu.gd" id="6"]
+[ext_resource type="Script" path="res://interfaz/rotulo.gd" id="7"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -14,148 +16,163 @@ anchor_bottom = 1.0
 theme = ExtResource("2")
 script = ExtResource("1")
 
-[node name="Fondo" type="Panel" parent="."]
+[node name="Fondo" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_type_variation = &"FondoMenu"
+script = ExtResource("6")
 
-[node name="Centro" type="CenterContainer" parent="."]
+[node name="Columna" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 16.0
+offset_right = 540.0
+offset_bottom = -12.0
+theme_type_variation = &"ColumnaSeparada"
+alignment = 1
 
-[node name="Columna" type="VBoxContainer" parent="Centro"]
+[node name="Rotulo" type="Control" parent="Columna"]
+custom_minimum_size = Vector2(504, 154)
 layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
 
-[node name="Titulo" type="Label" parent="Centro/Columna"]
-layout_mode = 2
-theme_type_variation = &"TituloJuego"
-text = "Robot Heist"
-horizontal_alignment = 1
-
-[node name="Lema" type="Label" parent="Centro/Columna"]
-layout_mode = 2
-theme_type_variation = &"Subtitulo"
-text = "Entre todos roban un robot. Solo uno se lo queda."
-horizontal_alignment = 1
-
-[node name="Paneles" type="HBoxContainer" parent="Centro/Columna"]
-layout_mode = 2
-theme_type_variation = &"FilaSeparada"
-
-[node name="PanelAcciones" type="PanelContainer" parent="Centro/Columna/Paneles"]
-custom_minimum_size = Vector2(480, 0)
-layout_mode = 2
-
-[node name="Acciones" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones"]
-layout_mode = 2
-
-[node name="Crear" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+[node name="Crear" type="Button" parent="Columna"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
-text = "Crear partida"
+theme_type_variation = &"BotonPrincipal"
+text = "CREAR PARTIDA"
 
-[node name="EtiquetaPartidas" type="Label" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+[node name="PanelUnirse" type="PanelContainer" parent="Columna"]
 layout_mode = 2
-text = "Partidas en tu red"
+theme_type_variation = &"PanelPapel"
 
-[node name="Desplazable" type="ScrollContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
-custom_minimum_size = Vector2(0, 126)
+[node name="Acciones" type="VBoxContainer" parent="Columna/PanelUnirse"]
 layout_mode = 2
-size_flags_vertical = 3
+
+[node name="EtiquetaPartidas" type="Label" parent="Columna/PanelUnirse/Acciones"]
+layout_mode = 2
+theme_type_variation = &"SeccionPapel"
+text = "PARTIDAS EN TU RED"
+
+[node name="Desplazable" type="ScrollContainer" parent="Columna/PanelUnirse/Acciones"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="Partidas" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/Desplazable"]
+[node name="Partidas" type="VBoxContainer" parent="Columna/PanelUnirse/Acciones/Desplazable"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("3")
 
-[node name="EtiquetaIp" type="Label" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
-layout_mode = 2
-text = "O entra con la IP del anfitrión"
-
-[node name="FilaUnirse" type="HBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+[node name="FilaUnirse" type="HBoxContainer" parent="Columna/PanelUnirse/Acciones"]
 layout_mode = 2
 
-[node name="Ip" type="LineEdit" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/FilaUnirse"]
+[node name="EtiquetaIp" type="Label" parent="Columna/PanelUnirse/Acciones/FilaUnirse"]
+layout_mode = 2
+theme_type_variation = &"TextoPapelSuave"
+text = "O escribe su IP"
+
+[node name="Ip" type="LineEdit" parent="Columna/PanelUnirse/Acciones/FilaUnirse"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "127.0.0.1"
 placeholder_text = "127.0.0.1"
 
-[node name="Unirse" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/FilaUnirse"]
+[node name="Unirse" type="Button" parent="Columna/PanelUnirse/Acciones/FilaUnirse"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 44)
+custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Unirse"
 
-[node name="PanelControles" type="PanelContainer" parent="Centro/Columna/Paneles"]
+[node name="Aviso" type="VBoxContainer" parent="Columna"]
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 
-[node name="Columna" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelControles"]
-layout_mode = 2
-
-[node name="Titulo" type="Label" parent="Centro/Columna/Paneles/PanelControles/Columna"]
-layout_mode = 2
-theme_type_variation = &"TextoMedio"
-text = "Controles"
-
-[node name="Teclas" type="GridContainer" parent="Centro/Columna/Paneles/PanelControles/Columna"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"ListaTeclas"
-columns = 2
-script = ExtResource("4")
-
-[node name="CambiarControles" type="Button" parent="Centro/Columna/Paneles/PanelControles/Columna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 44)
-layout_mode = 2
-text = "Cambiar controles"
-
-[node name="Salir" type="Button" parent="Centro/Columna/Paneles/PanelControles/Columna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Salir"
-
-[node name="Aviso" type="VBoxContainer" parent="Centro/Columna"]
-custom_minimum_size = Vector2(0, 72)
-layout_mode = 2
-
-[node name="Fila" type="HBoxContainer" parent="Centro/Columna/Aviso"]
-layout_mode = 2
-theme_type_variation = &"FilaSeparada"
-alignment = 1
-
-[node name="Estado" type="Label" parent="Centro/Columna/Aviso/Fila"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TextoMedio"
-
-[node name="Cancelar" type="Button" parent="Centro/Columna/Aviso/Fila"]
+[node name="Ocupado" type="PanelContainer" parent="Columna/Aviso"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+theme_type_variation = &"PanelHud"
+
+[node name="Fila" type="HBoxContainer" parent="Columna/Aviso/Ocupado"]
+layout_mode = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Estado" type="Label" parent="Columna/Aviso/Ocupado/Fila"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TextoMedio"
+
+[node name="Cancelar" type="Button" parent="Columna/Aviso/Ocupado/Fila"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 text = "Cancelar"
 
-[node name="Error" type="Label" parent="Centro/Columna/Aviso"]
+[node name="PanelError" type="PanelContainer" parent="Columna/Aviso"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PanelError"
+
+[node name="Error" type="Label" parent="Columna/Aviso/PanelError"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TextoError"
-horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Esquina" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -24.0
+offset_top = 54.0
+offset_right = -24.0
+offset_bottom = 54.0
+grow_horizontal = 0
+
+[node name="CambiarControles" type="Button" parent="Esquina"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Controles"
+
+[node name="Salir" type="Button" parent="Esquina"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Salir"
+
+[node name="PanelTeclas" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 280.0
+offset_top = -14.0
+offset_right = 280.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PanelHud"
+
+[node name="Teclas" type="GridContainer" parent="PanelTeclas"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ListaTeclas"
+columns = 4
+script = ExtResource("4")
 
 [node name="PantallaControles" parent="." instance=ExtResource("5")]
 unique_name_in_owner = true

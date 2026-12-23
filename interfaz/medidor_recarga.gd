@@ -1,12 +1,12 @@
-extends VBoxContainer
-## Recarga de una herramienta: anillo que se llena, tecla y texto.
+extends PanelContainer
+## Recarga de una herramienta: esfera que se llena con su icono o los segundos,
+## y al lado el nombre, el estado y la tecla.
 
-const COLOR_LISTO: Color = Color(0.4, 0.9, 0.5)
-const COLOR_RECARGA: Color = Color(1.0, 0.8, 0.2)
-const COLOR_BLOQUEADO: Color = Color(0.7, 0.72, 0.78)
+const P := preload("res://interfaz/paleta.gd")
+const Dibujo := preload("res://interfaz/dibujo.gd")
 
 @export var titulo: String = ""
-## Accion cuya tecla se muestra.
+## Accion cuya tecla se muestra; tambien decide el icono.
 @export var accion: StringName = &""
 
 ## La herramienta no se puede usar ahora, con independencia de su recarga.
@@ -18,24 +18,22 @@ var bloqueado: bool = false:
 var _duracion: float = 0.0
 var _restante: float = 0.0
 
-@onready var _anillo: Control = $Anillo
-@onready var _tecla: Label = $Anillo/Tecla
-@onready var _titulo: Label = $Titulo
-@onready var _estado: Label = $Estado
+@onready var _esfera: Control = %Esfera
+@onready var _tecla: Label = %Tecla
+@onready var _titulo: Label = %Titulo
+@onready var _estado: Label = %Estado
 
 
 func _ready() -> void:
 	_titulo.text = titulo
 	_actualizar_tecla()
 	Eventos.controles_cambiados.connect(_actualizar_tecla)
-	_anillo.draw.connect(_dibujar_anillo)
+	_esfera.draw.connect(_dibujar_esfera)
 	_actualizar()
 
 
 func _actualizar_tecla() -> void:
 	_tecla.text = Controles.texto(accion)
-	# Los nombres largos, como "Rueda arriba", van en letra pequena y varias lineas.
-	_tecla.theme_type_variation = &"TeclaAnillo" if _tecla.text.length() <= 3 else &"TeclaAnilloLarga"
 
 
 func iniciar(duracion: float) -> void:
@@ -53,33 +51,69 @@ func _process(delta: float) -> void:
 func _actualizar() -> void:
 	if not is_node_ready():
 		return
-	if _restante > 0.0:
-		var segundos: String = str(ceili(_restante))
-		if _duracion < 10.0:
-			segundos = ("%.1f" % _restante).replace(".", tr(","))
-		_estado.text = tr("%s s") % segundos
+	if bloqueado:
+		_estado.text = tr("Bloqueado")
 	else:
-		_estado.text = tr("Bloqueado") if bloqueado else tr("Listo")
+		_estado.text = tr("Recargando") if _restante > 0.0 else tr("Listo")
 	_estado.modulate = _color()
-	_anillo.queue_redraw()
+	_esfera.queue_redraw()
 
 
 func _color() -> Color:
-	if _restante > 0.0:
-		return COLOR_RECARGA
-	return COLOR_BLOQUEADO if bloqueado else COLOR_LISTO
+	if bloqueado:
+		return P.CREMA_APAGADA
+	return P.AMBAR if _restante > 0.0 else P.LISTO
 
 
-func _dibujar_anillo() -> void:
-	var centro: Vector2 = _anillo.size * 0.5
-	var radio: float = minf(centro.x, centro.y) - 4.0
-	_anillo.draw_circle(centro, radio, Color(0.06, 0.07, 0.1, 0.85))
-	_anillo.draw_arc(centro, radio, 0.0, TAU, 48, Color(1, 1, 1, 0.2), 6.0, true)
-	var avance: float = 1.0
+func _dibujar_esfera() -> void:
+	var lienzo: RID = _esfera.get_canvas_item()
+	var centro: Vector2 = _esfera.size * 0.5
+	var radio: float = minf(centro.x, centro.y)
+	Dibujo.circulo(lienzo, centro, radio, P.LATON_SOMBRA)
+	Dibujo.circulo(lienzo, centro - Vector2(0, 1), radio - 1.0, P.LATON)
+	Dibujo.circulo(lienzo, centro, radio - 4.0, P.TINTA)
+	var avance: float = 0.0 if bloqueado else 1.0
 	if _restante > 0.0:
 		avance = 1.0 - _restante / _duracion
 	if avance > 0.0:
-		_anillo.draw_arc(centro, radio, -PI * 0.5, -PI * 0.5 + TAU * avance, 48, _color(), 6.0, true)
+		Dibujo.arco(lienzo, centro, radio - 9.0, -PI * 0.5, -PI * 0.5 + TAU * avance, _color(), 7.0)
+	if _restante > 0.0:
+		_dibujar_segundos(centro)
+		return
+	var tinte: Color = P.TEXTO_APAGADO if bloqueado else P.CREMA_CLARA
+	if accion == &"golpear":
+		_dibujar_puno(lienzo, centro, tinte)
+	else:
+		_dibujar_interruptor(lienzo, centro, tinte)
 	if bloqueado:
-		var diagonal: Vector2 = Vector2.ONE.normalized() * radio
-		_anillo.draw_line(centro - diagonal, centro + diagonal, _color(), 4.0, true)
+		var diagonal: Vector2 = Vector2.ONE.normalized() * (radio - 12.0)
+		Dibujo.linea(lienzo, [centro - diagonal, centro + diagonal], P.TINTA, 11.0)
+		Dibujo.linea(lienzo, [centro - diagonal, centro + diagonal], P.CREMA_CLARA, 5.0)
+
+
+func _dibujar_segundos(centro: Vector2) -> void:
+	var texto: String = str(ceili(_restante))
+	if _duracion < 10.0:
+		texto = ("%.1f" % _restante).replace(".", tr(","))
+	var fuente: Font = _titulo.get_theme_font(&"font")
+	var medida: Vector2 = fuente.get_string_size(texto, 0, -1, 26)
+	_esfera.draw_string(fuente, centro + Vector2(-medida.x * 0.5, 9.0), texto, 0, -1, 26, P.CREMA_CLARA)
+
+
+func _dibujar_puno(lienzo: RID, centro: Vector2, color: Color) -> void:
+	for i: int in 4:
+		Dibujo.caja(lienzo, Rect2(centro + Vector2(-17.0 + i * 8.7, -15.0), Vector2(7.8, 18.0)), color, 4)
+	Dibujo.caja(lienzo, Rect2(centro + Vector2(-17, -3), Vector2(34, 15)), color, 6)
+	Dibujo.caja(lienzo, Rect2(centro + Vector2(-19, -2), Vector2(23, 9)), P.TINTA, 4)
+	Dibujo.caja(lienzo, Rect2(centro + Vector2(-19, 0), Vector2(21, 6)), color, 3)
+
+
+## Mando con antena y ondas.
+func _dibujar_interruptor(lienzo: RID, centro: Vector2, color: Color) -> void:
+	Dibujo.caja(lienzo, Rect2(centro + Vector2(-9, -3), Vector2(18, 22)), color, 4)
+	Dibujo.circulo(lienzo, centro + Vector2(0, 5), 4.5, P.NARANJA)
+	Dibujo.linea(lienzo, [centro + Vector2(0, -2), centro + Vector2(0, -11)], color, 3.0)
+	for radio: float in [7.0, 13.0]:
+		for lado: float in [0.0, PI]:
+			Dibujo.arco(lienzo, centro + Vector2(0, -11), radio, lado - 0.7, lado + 0.7, color, 3.0)
+	Dibujo.circulo(lienzo, centro + Vector2(0, -11), 3.0, color)

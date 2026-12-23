@@ -4,6 +4,11 @@ extends Control
 
 signal cerrada
 
+const COLUMNA_MOVIMIENTO: Array[StringName] = [
+		&"adelante", &"atras", &"izquierda", &"derecha", &"saltar", &"camara"]
+const COLUMNA_ROBOT: Array[StringName] = [
+		&"robot", &"cargar", &"llamar", &"golpear", &"pausa"]
+
 var _botones: Dictionary[StringName, Button] = {}
 ## Accion que espera tecla, o "" si no se espera ninguna.
 var _en_espera: StringName = &""
@@ -22,8 +27,7 @@ var _codigo_en_uso: String = ""
 func _ready() -> void:
 	hide()
 	set_process_input(false)
-	for accion: StringName in Controles.NOMBRES:
-		_crear_fila(accion)
+	_crear_filas()
 	_sensibilidad.min_value = Controles.SENSIBILIDAD_MINIMA
 	_sensibilidad.max_value = Controles.SENSIBILIDAD_MAXIMA
 	_sensibilidad.value_changed.connect(_al_mover_sensibilidad)
@@ -148,7 +152,7 @@ func _actualizar() -> void:
 			boton.text = tr("Pulsa…")
 		else:
 			boton.text = Controles.texto_codigo(_codigo_en_uso)
-		boton.theme_type_variation = &"BotonActivo" if accion == _en_espera else &""
+		boton.theme_type_variation = &"BotonActivo" if accion == _en_espera else &"BotonTecla"
 	_sensibilidad.set_value_no_signal(Controles.sensibilidad())
 	_mostrar_sensibilidad()
 
@@ -157,14 +161,40 @@ func _mostrar_sensibilidad() -> void:
 	_valor_sensibilidad.text = "%d %%" % roundi(Controles.sensibilidad() * 100.0)
 
 
+## Dos columnas con titulo, separadas por un hueco.
+func _crear_filas() -> void:
+	_crear_titulo("MOVIMIENTO")
+	_rejilla.add_child(_crear_hueco())
+	_crear_titulo("ROBOT Y GOLPES")
+	for i: int in COLUMNA_MOVIMIENTO.size():
+		_crear_fila(COLUMNA_MOVIMIENTO[i])
+		_rejilla.add_child(_crear_hueco())
+		if i < COLUMNA_ROBOT.size():
+			_crear_fila(COLUMNA_ROBOT[i])
+
+
+func _crear_titulo(texto: String) -> void:
+	var etiqueta: Label = Label.new()
+	etiqueta.text = texto
+	etiqueta.theme_type_variation = &"SeccionPapel"
+	_rejilla.add_child(etiqueta)
+	_rejilla.add_child(Control.new())
+
+
+func _crear_hueco() -> Control:
+	var hueco: Control = Control.new()
+	hueco.custom_minimum_size.x = 24.0
+	return hueco
+
+
 func _crear_fila(accion: StringName) -> void:
 	var etiqueta: Label = Label.new()
 	etiqueta.text = Controles.NOMBRES[accion]
-	etiqueta.theme_type_variation = &"Subtitulo"
+	etiqueta.theme_type_variation = &"TextoPapel"
 	etiqueta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var boton: Button = Button.new()
 	boton.name = String(accion).capitalize()
-	boton.custom_minimum_size = Vector2(150, 42)
+	boton.custom_minimum_size = Vector2(142, 40)
 	boton.pressed.connect(_esperar.bind(accion))
 	_rejilla.add_child(etiqueta)
 	_rejilla.add_child(boton)
