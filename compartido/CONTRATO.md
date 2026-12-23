@@ -115,7 +115,7 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - `SALA` es el juego libre de la F1: bóveda abierta, robot en ESPERA, sin salidas ni puntos. `Red.permitir_entradas(true)` solo en `SALA`.
 - `Partida` expone, solo para el anfitrión: `empezar_partida() -> bool` (desde `SALA`, con `Valores.JUGADORES_MINIMOS`) y `volver_a_sala() -> void` (desde `FINAL`). El HUD los usa mediante el grupo `partida`; es la única dependencia permitida.
 - Reparto: al empezar cada ronda, 2 salidas al azar por jugador, sin repetir. La aparición también cambia. En `EMERGENCIA`, todas las activas valen para cualquiera.
-- Escape: quien lo posee está dentro de una salida que le vale, y carga al robot o este le sigue a menos de 4 m; una vez iniciada, se tolera hasta `Valores.DISTANCIA_CANCELAR_ESCAPE`. Si deja de cumplirse, `escape_cancelado` y la cuenta vuelve a empezar.
+- Escape: quien lo posee está dentro de una salida que le vale, y carga al robot o este le sigue a menos de 4 m; una vez iniciada, se tolera hasta `Valores.DISTANCIA_CANCELAR_ESCAPE`. Si deja de cumplirse o recibe un golpe, `escape_cancelado` y la cuenta vuelve a empezar.
 - Si a los 10 min hay una cuenta de escape en marcha, se deja terminar o cancelarse antes de forzar el final.
 - Si alguien se va, se conservan los puntos de los demás y sus salidas dejan de estar activas. Con un solo jugador, vuelta a `SALA`.
 - `instantanea` incluye fase, tiempo, salidas y puntos.
