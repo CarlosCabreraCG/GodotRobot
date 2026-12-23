@@ -6,6 +6,9 @@ Una fase no empieza hasta cumplir los criterios de la anterior. El orquestador a
 |---|---|
 | F0 Base | Cumplida |
 | F1 Prototipo gris online | Pendiente de validación del usuario |
+| F1.1 Red local y controles | En curso |
+| F1.2 Estilo 3D | En curso |
+| F1.3 Estilo de la interfaz | Pendiente |
 | F2 Partida completa | Pendiente |
 | F3 Bots y fábrica | Pendiente |
 | F4 Arte, sonido y personalidad | Pendiente |
@@ -30,6 +33,28 @@ Dos jugadores en un mapa pequeño de cajas, sin bóveda ni salidas.
 - Las reglas de `DISENO.md` §3 y §4 implementadas tienen pruebas que pasan.
 - **El usuario juega con otra persona y confirma que divierte.** Si no, se ajusta aquí. Ningún agente puede darlo por cumplido.
 
+## F1.1 Red local y controles
+Dos PC de la misma red, uno como anfitrión.
+- **Red**: buscar partidas en la red local, mostrar la IP propia y detectar versiones distintas.
+- **Interfaz**: lista de partidas encontradas y menú para cambiar las teclas.
+- **Orquestador**: paquete para jugar en otro PC sin instalar Godot.
+
+**Se cumple si** las pruebas pasan, las teclas cambiadas se conservan al reiniciar y **el usuario completa una partida con su hermano, cada uno en su PC.**
+
+## F1.2 Estilo 3D
+Adelanta parte de la F4 a petición del usuario. Guía: `ESTILO.md`.
+1. **Arte 3D**: robot, ladrón y piezas de fábrica, hechos con Blender.
+2. **Usuario**: da el visto bueno a las imágenes.
+3. **Jugabilidad**: integra los personajes. **Niveles**: viste el mapa sin alterar colisiones ni rutas.
+
+**Se cumple si** cada estado del robot y cada jugador se distinguen de lejos, las pruebas siguen pasando y al usuario le gusta el resultado.
+
+## F1.3 Estilo de la interfaz
+Empieza al aceptar la interfaz de la F1.1.
+- **Interfaz**: menú, controles y HUD según `ESTILO.md`.
+
+**Se cumple si** se lee bien en 1280x720 y 1920x1080 y al usuario le gusta el resultado.
+
 ## F2. Partida completa
 - **Jugabilidad**: parkour completo, escaneo, bóveda, salidas, pactos, puntos, rondas y emergencia.
 - **Red**: 4 jugadores, sala de espera y desconexiones.
@@ -47,7 +72,8 @@ Dos jugadores en un mapa pequeño de cajas, sin bóveda ni salidas.
 **Se cumple si** los 8 trayectos están entre 2:45 y 3:15, medidos por una persona, y tienen dificultad comparable según la tabla de `niveles`; el robot no se atasca en las rutas marcadas, y una partida con 3 bots termina.
 
 ## F4. Arte, sonido y personalidad
-- **Interfaz, arte y audio**: modelos, animaciones, efectos, sonido y reacciones del robot.
+- **Arte 3D**: modelos restantes y animaciones.
+- **Interfaz y audio**: efectos, sonido y reacciones del robot.
 - **Niveles**: vestir la fábrica sin alterar rutas ni colisiones validadas.
 - **Pruebas**: rendimiento y repetición de trayectos.
 
@@ -55,7 +81,7 @@ Dos jugadores en un mapa pequeño de cajas, sin bóveda ni salidas.
 
 ## F5. Steam y pruebas externas
 - **Red**: conexión mediante Steam, invitaciones y voz por proximidad.
-- **Interfaz**: opciones, controles y español/inglés.
+- **Interfaz**: opciones y español/inglés.
 - **Pruebas**: compilación exportada y registro de fallos.
 
 **Se cumple si** personas ajenas al proyecto completan partidas por internet y hay una demo lista. Publicar o pagar tasas lo decide el usuario.

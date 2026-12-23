@@ -12,4 +12,6 @@ signal recarga_iniciada(accion: Tipos.Accion, duracion: float)
 signal apagado_iniciado(duracion: float)
 signal apagado_terminado(completado: bool)
 signal camara_cambiada(primera_persona: bool)
+## Alguna tecla cambio: hay que volver a pedir los textos a Controles.
+signal controles_cambiados
 @warning_ignore_restore("unused_signal")

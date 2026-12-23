@@ -1,4 +1,4 @@
-# Contrato entre sistemas (F1)
+# Contrato entre sistemas (F1 a F1.3)
 
 Solo lo cambia el orquestador. Las firmas son obligatorias; el interior es libre.
 
@@ -22,6 +22,21 @@ La base de `red/red.gd` define métodos y señales. Se conservan todas las firma
 - Nadie recibe eventos ni estados de partida antes de haber llamado a `avisar_listo()`.
 - `jugador_listo` y `jugador_salio` solo se emiten en el anfitrión; `Partida` difunde el alta o la baja a los clientes. El nuevo puede recibir su alta antes que la `instantanea` y debe tolerarlo.
 - Argumentos tras `--`: `--anfitrion`, `--unirse=IP`, `--puerto=N`, `--latencia=MS` (retardo de ida simulado en todo mensaje de juego). Se procesan cuando la escena principal ya está lista.
+
+### Partidas en la red local
+
+```gdscript
+signal partidas_encontradas(partidas: Array[Dictionary])
+func buscar_partidas() -> Error
+func detener_busqueda() -> void
+func direcciones_locales() -> PackedStringArray
+```
+
+- Cada partida: `direccion: String`, `puerto: int`, `jugadores: int`, `maximo: int`, `compatible: bool`. La señal lleva la lista completa y se emite al cambiar; una partida que deja de responder desaparece.
+- El cliente pregunta por difusión UDP desde cada interfaz IPv4 a `Valores.PUERTO_BUSQUEDA`; el anfitrión responde solo a quien pregunta. No se envían nombres del PC ni del usuario.
+- La búsqueda termina sola al crear una partida o unirse. Si el anfitrión no puede abrir el puerto de búsqueda, la partida se crea igual y se puede entrar por IP.
+- `direcciones_locales()`: IPv4 privadas, primero las más útiles y al final las de adaptadores virtuales.
+- Al unirse se compara `Valores.VERSION_JUEGO`; si no coincide, `conexion_fallida` lo explica.
 
 ## Jugabilidad
 
@@ -76,6 +91,10 @@ Aclaraciones:
 
 ### Controles (acciones ya definidas en `project.godot`)
 
+La tabla contiene las teclas iniciales. El jugador puede cambiarlas, así que ningún texto las escribe a mano.
+
+`interfaz/controles.gd`, `class_name Controles`: única fuente de nombres de acciones y teclas. Expone `static func aplicar_guardados() -> void` (lee `user://controles.cfg`), `static func texto(accion: StringName) -> String` (tecla actual, legible) y emite el cambio mediante `Eventos.controles_cambiados`. La interfaz llama a `aplicar_guardados()` al arrancar el menú y el HUD.
+
 | Acción | Tecla | Uso |
 |---|---|---|
 | `adelante`, `atras`, `izquierda`, `derecha` | WASD | Moverse |
@@ -88,6 +107,16 @@ Aclaraciones:
 | `pausa` | Esc | Liberar o capturar el ratón |
 
 Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado es inmediato. Un golpe recibido o alejarse cancela ese tiempo.
+
+## Modelos (agente arte-3d)
+
+- `arte/modelos/*.glb`, generados por scripts de `arte/blender/`. En metros, origen en los pies, frente hacia -Z en Godot.
+- Piezas rígidas como nodos separados, con el origen en su articulación, para moverlas por código:
+  - `robot.glb`: `Torso`, `Cabeza` (hijos `OjoIzquierdo`, `OjoDerecho`, `Bombilla`), `BrazoIzquierdo`, `BrazoDerecho`, `PiernaIzquierda`, `PiernaDerecha`, `Cuerda`.
+  - `ladron.glb`: `Cuerpo`, `Cabeza`, `BrazoIzquierdo`, `BrazoDerecho`, `PiernaIzquierda`, `PiernaDerecha`.
+- Rotación cero en reposo, brazos colgando. Izquierda y derecha son las del personaje.
+- Materiales que el código cambia: `Pintura` (estado del robot), `Luz` (ojos y bombilla) y `Equipo` (color del jugador).
+- Los modelos no llevan colisiones: mandan las cápsulas y las cajas ya validadas.
 
 ## Mapa (agente niveles)
 
