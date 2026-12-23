@@ -44,6 +44,7 @@ var _apagado_transcurrido: float = 0.0
 @onready var _interruptor: MedidorRecarga = %Interruptor
 @onready var _golpe: MedidorRecarga = %Golpe
 @onready var _ayuda: GridContainer = %Ayuda
+@onready var _salir: Button = %Salir
 
 
 func _ready() -> void:
@@ -55,6 +56,7 @@ func _ready() -> void:
 	Eventos.apagado_iniciado.connect(_al_iniciar_apagado)
 	Eventos.apagado_terminado.connect(_al_terminar_apagado)
 	Eventos.camara_cambiada.connect(_al_cambiar_camara)
+	_salir.pressed.connect(Red.salir)
 	_panel_aviso.hide()
 	_mensaje.hide()
 	_apagado.hide()
@@ -62,6 +64,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_salir.visible = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
 	if _mensaje_restante > 0.0:
 		_mensaje_restante -= delta
 		_mensaje.visible = _mensaje_restante > 0.0

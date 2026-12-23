@@ -99,6 +99,7 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - `Partida` emite `robot_cambio` también al aplicar `instantanea`.
 - `apagado_iniciado` y `apagado_terminado` se emiten solo en la instancia del jugador que apaga.
 - Con el ratón libre, el HUD muestra "Salir de la partida", que llama a `Red.salir()`.
+- `Partida` y `Jugador` leen los clics en `_unhandled_input`, para no adelantarse a los botones.
 - Pendiente para la F2: el anfitrión asigna a cada jugador un número del 1 al 4.
 
 ## Pruebas
