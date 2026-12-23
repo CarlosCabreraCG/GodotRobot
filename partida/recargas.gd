@@ -36,6 +36,10 @@ func duracion(accion: Tipos.Accion) -> float:
 	return _DURACIONES.get(accion, 0.0)
 
 
+func reiniciar() -> void:
+	_restantes.clear()
+
+
 func retirar_jugador(id: int) -> void:
 	for clave: Vector2i in _restantes.keys():
 		if clave.x == id:

@@ -30,6 +30,8 @@ var indice: int = 0
 var es_local: bool = false
 var ordenes: OrdenesJugador = OrdenesJugador.new()
 var cargando: bool = false
+## No se mueve ni salta, pero puede mirar alrededor.
+var quieto: bool = false
 var aturdido: bool:
 	get:
 		return _aturdido_restante > 0.0
@@ -147,6 +149,10 @@ func recibir_golpe(direccion: Vector3) -> void:
 		velocity = direccion * Valores.EMPUJE_GOLPE + Vector3.UP * _ELEVACION_GOLPE
 
 
+func recuperarse() -> void:
+	_aturdido_restante = 0.0
+
+
 func animar_golpe() -> void:
 	_visual.golpear()
 
@@ -188,7 +194,7 @@ func _mover(delta: float) -> void:
 	if aturdido:
 		plano = plano.move_toward(Vector3.ZERO, _FRENADO_ATURDIDO * delta)
 	else:
-		var pedido: Vector2 = ordenes.movimiento.limit_length(1.0)
+		var pedido: Vector2 = Vector2.ZERO if quieto else ordenes.movimiento.limit_length(1.0)
 		var rapidez: float = Valores.VELOCIDAD_JUGADOR * (Valores.FACTOR_CARGANDO if cargando else 1.0)
 		var objetivo: Vector3 = Vector3(pedido.x, 0.0, -pedido.y).rotated(Vector3.UP, ordenes.giro) * rapidez
 		plano = plano.move_toward(objetivo,
@@ -207,7 +213,7 @@ func _saltar_si_procede(en_suelo: bool, delta: float) -> void:
 	_saltar_antes = ordenes.saltar
 	var quiere: bool = _pulsacion_salto <= _MARGEN_PULSACION or (ordenes.saltar and en_suelo)
 	var puede: bool = en_suelo or (not cargando and _sin_suelo <= _MARGEN_BORDE)
-	if aturdido or not quiere or not puede:
+	if quieto or aturdido or not quiere or not puede:
 		return
 	velocity.y = Valores.IMPULSO_SALTO_CARGANDO if cargando else Valores.IMPULSO_SALTO
 	# Medio paso de gravedad: la altura es la de la formula con cualquier paso de fisica.

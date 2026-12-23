@@ -31,6 +31,10 @@ const PIEL: Color = Color("f0bf94")
 const LADRON_ROJO: Color = Color("e5383b")
 const LADRON_AZUL: Color = Color("2f6bff")
 
+## Estrella, Rayo, Trebol y Corona: los mismos que lleva cada ladron.
+const JUGADORES: Array[Color] = [
+	Color(0.9, 0.22, 0.18), Color(0.15, 0.4, 0.95), Color(0.15, 0.7, 0.25), Color(0.95, 0.72, 0.1)]
+
 ## Los mismos que usa el modelo del robot.
 const ESTADOS: Dictionary[Tipos.EstadoRobot, Color] = {
 	Tipos.EstadoRobot.BOVEDA: Color(0.72, 0.75, 0.8),

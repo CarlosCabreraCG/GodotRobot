@@ -14,7 +14,7 @@ Los números marcados con **(A)** son iniciales y se ajustan jugando.
 ## 2. Una ronda
 
 1. **Infiltración**: cada jugador entra por un punto distinto y llega a la bóveda.
-2. **Robo cooperativo**: abrir la bóveda exige a dos jugadores a la vez, uno en cada palanca, durante 1,5 s (A). Al abrirse, el robot es de quien lo reclame primero. Si solo queda un jugador, basta una palanca.
+2. **Robo cooperativo**: abrir la bóveda exige a dos jugadores a la vez, uno en cada palanca, durante 1,5 s (A). Al abrirse, el robot es de quien lo reclame primero.
 3. **Persecución**: el poseedor va hacia una de sus dos salidas; los demás intentan quitárselo.
 4. **Escape**: el poseedor inicia la apertura de su salida y resiste la cuenta atrás.
 5. **Puntos** y siguiente ronda.

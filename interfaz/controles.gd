@@ -27,6 +27,9 @@ const _MANTENIDAS: Array[StringName] = [&"adelante", &"atras", &"izquierda", &"d
 const _MOVIMIENTO: Array[StringName] = [&"adelante", &"izquierda", &"atras", &"derecha"]
 ## Libera siempre el raton, aunque "pausa" tenga otra tecla. Ninguna otra accion puede usarla.
 const _ESCAPE: String = "tecla:%d" % KEY_ESCAPE
+## Empezar partida y volver a la sala. Reservada, para que no choque con otra accion.
+const CONFIRMAR: String = "tecla:%d" % KEY_ENTER
+const _RESERVADAS: Array[int] = [KEY_META, KEY_ENTER, KEY_KP_ENTER]
 const _CLAVE_SENSIBILIDAD: String = "sensibilidad"
 
 const _BOTONES_RATON: Dictionary[int, String] = {
@@ -113,6 +116,12 @@ static func texto_codigo(codigo: String) -> String:
 	if tecla > KEY_SPACE and tecla < KEY_SPECIAL:
 		return String.chr(tecla).to_upper()
 	return OS.get_keycode_string(tecla as Key)
+
+
+static func es_confirmar(evento: InputEvent) -> bool:
+	var tecla: InputEventKey = evento as InputEventKey
+	return (tecla != null and tecla.pressed and not tecla.echo
+			and tecla.physical_keycode in [KEY_ENTER, KEY_KP_ENTER])
 
 
 ## Multiplicador de la velocidad de giro con el raton.
@@ -284,7 +293,7 @@ static func _es_valido(codigo: String) -> bool:
 		"raton":
 			return _BOTONES_RATON.has(valor)
 		"tecla":
-			return valor > 0 and valor <= 0x7FFFFF and valor != KEY_META \
+			return valor > 0 and valor <= 0x7FFFFF and valor not in _RESERVADAS \
 					and OS.get_keycode_string(valor as Key) != ""
 	return false
 

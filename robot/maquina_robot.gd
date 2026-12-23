@@ -119,6 +119,18 @@ func devolver_a_espera() -> bool:
 	return _cambiar(Tipos.EstadoRobot.ESPERA)
 
 
+## Nueva ronda: vuelve a la boveda desde cualquier estado.
+func encerrar() -> void:
+	descartar_avisos()
+	if estado != Tipos.EstadoRobot.BOVEDA:
+		_cambiar(Tipos.EstadoRobot.BOVEDA, Tipos.NADIE, Tipos.NADIE, true)
+
+
+## Sin emitir llamada_resuelta, como al irse el llamador.
+func descartar_avisos() -> void:
+	_avisos.clear()
+
+
 ## Procesa los vencimientos en orden cronologico, aunque delta abarque varios.
 func avanzar(delta: float) -> void:
 	var restante: float = maxf(delta, 0.0)
@@ -186,7 +198,7 @@ func _confundir(llamadores: Array) -> void:
 		llamada_resuelta.emit(id, Tipos.ResultadoLlamada.CONFUSION)
 
 
-## Unico punto que cambia el estado. "forzar" es solo para sincronizar clientes.
+## Unico punto que cambia el estado. "forzar" es para sincronizar clientes y encerrar().
 func _cambiar(
 		nuevo: Tipos.EstadoRobot, poseedor: int = Tipos.NADIE,
 		llamador: int = Tipos.NADIE, forzar: bool = false) -> bool:

@@ -7,7 +7,7 @@ signal cerrada
 const COLUMNA_MOVIMIENTO: Array[StringName] = [
 		&"adelante", &"atras", &"izquierda", &"derecha", &"saltar", &"camara"]
 const COLUMNA_ROBOT: Array[StringName] = [
-		&"robot", &"cargar", &"llamar", &"golpear", &"pausa"]
+		&"robot", &"cargar", &"llamar", &"golpear", &"usar", &"pausa"]
 
 var _botones: Dictionary[StringName, Button] = {}
 ## Accion que espera tecla, o "" si no se espera ninguna.

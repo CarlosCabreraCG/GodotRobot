@@ -121,7 +121,9 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - `instantanea` incluye fase, tiempo, salidas y puntos.
 - Fuera de `SALA`, `PERSECUCION` y `EMERGENCIA`, `Partida` rechaza las acciones sobre el robot. El golpe vale también en `INFILTRACION` y hace soltar la palanca.
 - Nombres de jugador en pantalla según su índice: Estrella, Rayo, Trébol y Corona, con su color.
-- Tecla nueva: acción `usar` (R), mantener pulsada ante una palanca.
+- Tecla nueva: acción `usar` (R), mantener pulsada ante una palanca. Intro está reservada para que el anfitrión empiece o vuelva a la sala.
+- Si la bóveda sigue cerrada en el minuto 8, continúa `INFILTRACION`; al abrirse pasa directamente a `EMERGENCIA`. Si nadie la abre, la ronda acaba sin puntos en el minuto 10.
+- En `RESULTADO` y `FINAL` los jugadores se mueven, sin golpes ni acciones sobre el robot.
 
 ## Red en la F2.1
 

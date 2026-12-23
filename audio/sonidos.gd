@@ -15,11 +15,17 @@ var _hay_estado: bool = false
 var _estado: Tipos.EstadoRobot
 var _poseedor_id: int = Tipos.NADIE
 var _avisos: Dictionary[int, bool] = {}
+var _fase: Tipos.FaseRonda = Tipos.FaseRonda.SALA
 
 @onready var _aviso: AudioStreamPlayer = $AvisoLlamada
 @onready var _golpe: AudioStreamPlayer = $Golpe
 @onready var _cambio: AudioStreamPlayer = $CambioEstado
 @onready var _confusion: AudioStreamPlayer = $Confusion
+@onready var _alarma: AudioStreamPlayer = $AlarmaEscape
+@onready var _boveda: AudioStreamPlayer = $AperturaBoveda
+@onready var _cuenta: AudioStreamPlayer = $CuentaPreparacion
+@onready var _fin: AudioStreamPlayer = $FinRonda
+@onready var _emergencia: AudioStreamPlayer = $Emergencia
 
 
 func _ready() -> void:
@@ -27,6 +33,11 @@ func _ready() -> void:
 	Eventos.aviso_llamada.connect(_al_avisar_llamada)
 	Eventos.llamada_resuelta.connect(_al_resolver_llamada)
 	Eventos.jugador_golpeado.connect(_al_golpear)
+	Eventos.fase_cambio.connect(_al_cambiar_fase)
+	Eventos.escape_iniciado.connect(
+			func(_id: int, _numero: int, _duracion: float) -> void: _alarma.play())
+	Eventos.escape_cancelado.connect(_alarma.stop)
+	Eventos.ronda_terminada.connect(_al_terminar_ronda)
 
 
 func _al_cambiar_robot(estado: Tipos.EstadoRobot, poseedor_id: int) -> void:
@@ -58,3 +69,26 @@ func _al_golpear(atacante_id: int, victima_id: int) -> void:
 	var me_afecta: bool = Red.id_local() in [atacante_id, victima_id]
 	_golpe.volume_db = 0.0 if me_afecta else -10.0
 	_golpe.play()
+
+
+func _al_cambiar_fase(fase: Tipos.FaseRonda, _ronda: int) -> void:
+	var anterior: Tipos.FaseRonda = _fase
+	_fase = fase
+	if fase not in [Tipos.FaseRonda.PERSECUCION, Tipos.FaseRonda.EMERGENCIA]:
+		_alarma.stop()
+	if fase == anterior:
+		return
+	match fase:
+		Tipos.FaseRonda.SALA:
+			_cuenta.stop()
+		Tipos.FaseRonda.PREPARACION:
+			_cuenta.play()
+		Tipos.FaseRonda.PERSECUCION:
+			_boveda.play()
+		Tipos.FaseRonda.EMERGENCIA:
+			_emergencia.play()
+
+
+func _al_terminar_ronda(_como: Tipos.FinRonda, _id: int, _ganados: Dictionary, _totales: Dictionary) -> void:
+	_alarma.stop()
+	_fin.play()

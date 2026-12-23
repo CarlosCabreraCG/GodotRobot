@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaz/panel_ronda.gd" id="1"]
+[ext_resource type="Script" path="res://interfaz/tabla_puntos.gd" id="2"]
+
+[node name="PanelRonda" type="PanelContainer"]
+custom_minimum_size = Vector2(236, 0)
+mouse_filter = 2
+theme_type_variation = &"PanelHud"
+script = ExtResource("1")
+
+[node name="Columna" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TextoDestacado"
+
+[node name="Tiempo" type="HBoxContainer" parent="Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hito" type="Label" parent="Columna/Tiempo"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Reloj" type="Label" parent="Columna/Tiempo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Reloj"
+
+[node name="Tabla" type="VBoxContainer" parent="Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Sala" type="VBoxContainer" parent="Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Espera" type="Label" parent="Columna/Sala"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(206, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Empezar" type="HBoxContainer" parent="Columna/Sala"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Tecla" type="Label" parent="Columna/Sala/Empezar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Tecla"
+horizontal_alignment = 1
+
+[node name="Boton" type="Button" parent="Columna/Sala/Empezar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"BotonEmpezar"
+text = "Empezar partida"

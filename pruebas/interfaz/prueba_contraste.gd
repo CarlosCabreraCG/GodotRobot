@@ -11,7 +11,9 @@ func prueba_textos_sobre_placas() -> void:
 	var parejas: Dictionary[StringName, Color] = {
 		&"Label": P.PETROLEO, &"TextoMedio": P.PETROLEO, &"Subtitulo": P.PETROLEO,
 		&"TextoGrande": P.PETROLEO, &"TextoDestacado": P.PETROLEO, &"UsoTecla": P.PETROLEO,
-		&"TituloMedidor": P.PETROLEO, &"MensajeCentral": P.PETROLEO,
+		&"TituloMedidor": P.PETROLEO, &"Reloj": P.PETROLEO, &"RelojUrgente": P.PETROLEO,
+		&"Objetivo": P.PETROLEO, &"FilaPapel": P.CREMA, &"FilaPapelDestacada": P.CREMA,
+		&"CuentaEscape": P.NARANJA, &"MensajeCentral": P.PETROLEO,
 		&"TextoPapel": P.CREMA, &"TextoPapelSuave": P.CREMA, &"SeccionPapel": P.CREMA,
 		&"Titulo": P.CREMA, &"EtiquetaIp": P.CREMA, &"Tecla": P.CREMA_CLARA,
 		&"TituloAviso": P.NARANJA, &"CuentaAviso": P.NARANJA, &"DetalleAviso": P.NARANJA,
@@ -24,7 +26,7 @@ func prueba_textos_sobre_placas() -> void:
 
 func prueba_botones() -> void:
 	var tema: Theme = load("res://interfaz/tema.tres")
-	for tipo: StringName in [&"Button", &"BotonPrincipal", &"BotonPartida", &"BotonTecla", &"BotonActivo"]:
+	for tipo: StringName in [&"Button", &"BotonPrincipal", &"BotonEmpezar", &"BotonPartida", &"BotonTecla", &"BotonActivo"]:
 		for estado: String in ["normal", "hover", "pressed", "disabled"]:
 			var letra: StringName = "font_color" if estado == "normal" else StringName("font_%s_color" % estado)
 			_comprobar(tema.get_color(letra, tipo), tema.get_stylebox(estado, tipo).cara,

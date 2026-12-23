@@ -2,6 +2,8 @@
 extends RefCounted
 ## Formas comunes de la interfaz, dibujadas sobre un lienzo (get_canvas_item()).
 
+const P := preload("res://interfaz/paleta.gd")
+
 
 static func caja(lienzo: RID, rect: Rect2, color: Color, radio: float) -> void:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
@@ -80,3 +82,41 @@ static func engranaje(lienzo: RID, centro: Vector2, radio: float, dientes: int,
 		linea(lienzo, [centro, centro + fin], color, radio * 0.17)
 	circulo(lienzo, centro, radio * 0.25, color)
 	circulo(lienzo, centro, radio * 0.1, hueco)
+
+
+## Chapa de jugador: aro de su color y simbolo claro sobre fondo oscuro, como en su saco.
+static func ficha(lienzo: RID, indice: int, centro: Vector2, radio: float) -> void:
+	circulo(lienzo, centro, radio, P.TINTA)
+	circulo(lienzo, centro, radio * 0.93, P.CREMA_CLARA)
+	circulo(lienzo, centro, radio * 0.87, color_jugador(indice))
+	circulo(lienzo, centro, radio * 0.66, P.TINTA)
+	simbolo(lienzo, indice, centro, radio * 0.5, P.CREMA_CLARA)
+
+
+static func color_jugador(indice: int) -> Color:
+	return P.VERDE if indice < 0 else P.JUGADORES[indice % P.JUGADORES.size()]
+
+
+## Estrella, rayo, trebol o corona. Cualquier otro indice es un punto.
+static func simbolo(lienzo: RID, indice: int, centro: Vector2, radio: float, color: Color) -> void:
+	var puntos: PackedVector2Array = []
+	match indice:
+		0:
+			for i: int in 10:
+				puntos.append(Vector2.from_angle(-PI * 0.5 + TAU * i / 10.0) * (1.1 if i % 2 == 0 else 0.5))
+		1:
+			puntos = [Vector2(0.35, -1.1), Vector2(-0.65, 0.2), Vector2(-0.08, 0.2), Vector2(-0.35, 1.1),
+					Vector2(0.65, -0.25), Vector2(0.1, -0.25)]
+		2:
+			for hoja: Vector2 in [Vector2(0, -0.5), Vector2(-0.5, 0.12), Vector2(0.5, 0.12)]:
+				circulo(lienzo, centro + hoja * radio, radio * 0.48, color)
+			puntos = [Vector2(-0.1, -0.1), Vector2(0.1, -0.1), Vector2(0.3, 1.0), Vector2(-0.3, 1.0)]
+		3:
+			puntos = [Vector2(-0.95, 0.7), Vector2(-0.95, -0.55), Vector2(-0.45, 0.0), Vector2(0, -0.85),
+					Vector2(0.45, 0.0), Vector2(0.95, -0.55), Vector2(0.95, 0.7)]
+		_:
+			circulo(lienzo, centro, radio * 0.5, color)
+			return
+	for i: int in puntos.size():
+		puntos[i] = centro + puntos[i] * radio
+	poligono(lienzo, puntos, color)

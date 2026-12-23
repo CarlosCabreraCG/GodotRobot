@@ -8,6 +8,13 @@
 [ext_resource type="PackedScene" path="res://audio/sonidos.tscn" id="6"]
 [ext_resource type="Script" path="res://interfaz/lista_teclas.gd" id="7"]
 [ext_resource type="PackedScene" path="res://interfaz/pantalla_controles.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://interfaz/panel_ronda.tscn" id="9"]
+[ext_resource type="Script" path="res://interfaz/panel_objetivo.gd" id="10"]
+[ext_resource type="Script" path="res://interfaz/marcas_salidas.gd" id="11"]
+[ext_resource type="Script" path="res://interfaz/alarma_escape.gd" id="12"]
+[ext_resource type="Script" path="res://interfaz/ficha_jugador.gd" id="13"]
+[ext_resource type="Script" path="res://interfaz/cuenta_preparacion.gd" id="14"]
+[ext_resource type="PackedScene" path="res://interfaz/pantalla_resultado.tscn" id="15"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -22,7 +29,25 @@ anchor_bottom = 1.0
 mouse_filter = 2
 theme = ExtResource("2")
 
+[node name="Marcas" type="Control" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("11")
+
+[node name="Marco" type="Control" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
 [node name="Mira" type="Control" parent="Raiz"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -114,6 +139,104 @@ theme_type_variation = &"Subtitulo"
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="PanelObjetivo" type="PanelContainer" parent="Raiz/Superior"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"PanelHud"
+script = ExtResource("10")
+
+[node name="Fila" type="HBoxContainer" parent="Raiz/Superior/PanelObjetivo"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Palancas" type="Control" parent="Raiz/Superior/PanelObjetivo/Fila"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(98, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Texto" type="Label" parent="Raiz/Superior/PanelObjetivo/Fila"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Objetivo"
+
+[node name="PanelEmergencia" type="PanelContainer" parent="Raiz/Superior"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"PanelAlarma"
+
+[node name="Columna" type="VBoxContainer" parent="Raiz/Superior/PanelEmergencia"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ColumnaJunta"
+
+[node name="Titulo" type="Label" parent="Raiz/Superior/PanelEmergencia/Columna"]
+layout_mode = 2
+theme_type_variation = &"TituloAviso"
+text = "¡EMERGENCIA!"
+horizontal_alignment = 1
+
+[node name="Detalle" type="Label" parent="Raiz/Superior/PanelEmergencia/Columna"]
+layout_mode = 2
+theme_type_variation = &"DetalleAviso"
+text = "Todas las salidas sirven a cualquiera"
+horizontal_alignment = 1
+
+[node name="AlarmaEscape" type="PanelContainer" parent="Raiz/Superior" node_paths=PackedStringArray("marco")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"PanelAlarma"
+script = ExtResource("12")
+marco = NodePath("../../Marco")
+
+[node name="Fila" type="HBoxContainer" parent="Raiz/Superior/AlarmaEscape"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Ficha" type="Control" parent="Raiz/Superior/AlarmaEscape/Fila"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("13")
+
+[node name="Columna" type="VBoxContainer" parent="Raiz/Superior/AlarmaEscape/Fila"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Raiz/Superior/AlarmaEscape/Fila/Columna"]
+layout_mode = 2
+theme_type_variation = &"TituloAviso"
+
+[node name="Barra" type="ProgressBar" parent="Raiz/Superior/AlarmaEscape/Fila/Columna"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"BarraAviso"
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Detalle" type="Label" parent="Raiz/Superior/AlarmaEscape/Fila/Columna"]
+layout_mode = 2
+theme_type_variation = &"DetalleAviso"
+
+[node name="Cuenta" type="Label" parent="Raiz/Superior/AlarmaEscape/Fila"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_type_variation = &"CuentaEscape"
+horizontal_alignment = 1
+
 [node name="PanelAviso" type="PanelContainer" parent="Raiz/Superior"]
 theme_type_variation = &"PanelAlarma"
 unique_name_in_owner = true
@@ -166,6 +289,14 @@ layout_mode = 2
 size_flags_horizontal = 4
 horizontal_alignment = 1
 
+[node name="PanelRonda" parent="Raiz" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 252.0
+offset_bottom = 14.0
+
 [node name="Medidores" type="VBoxContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 2
@@ -213,6 +344,65 @@ mouse_filter = 2
 theme_type_variation = &"ListaTeclas"
 columns = 2
 script = ExtResource("7")
+
+[node name="Preparacion" type="VBoxContainer" parent="Raiz"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+script = ExtResource("14")
+
+[node name="Placa" type="PanelContainer" parent="Raiz/Preparacion"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"PanelPapel"
+
+[node name="Fila" type="HBoxContainer" parent="Raiz/Preparacion/Placa"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Ficha" type="Control" parent="Raiz/Preparacion/Placa/Fila"]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("13")
+
+[node name="Textos" type="VBoxContainer" parent="Raiz/Preparacion/Placa/Fila"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"ColumnaJunta"
+
+[node name="Titulo" type="Label" parent="Raiz/Preparacion/Placa/Fila/Textos"]
+layout_mode = 2
+theme_type_variation = &"SeccionPapel"
+
+[node name="Nombre" type="Label" parent="Raiz/Preparacion/Placa/Fila/Textos"]
+layout_mode = 2
+theme_type_variation = &"Titulo"
+
+[node name="Salidas" type="Label" parent="Raiz/Preparacion/Placa/Fila/Textos"]
+layout_mode = 2
+theme_type_variation = &"FilaPapel"
+
+[node name="Cuenta" type="Label" parent="Raiz/Preparacion"]
+layout_mode = 2
+theme_type_variation = &"CuentaGrande"
+horizontal_alignment = 1
+
+[node name="PantallaResultado" parent="Raiz" instance=ExtResource("15")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="Opciones" type="VBoxContainer" parent="Raiz"]
 unique_name_in_owner = true

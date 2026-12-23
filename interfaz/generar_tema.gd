@@ -34,7 +34,12 @@ func _textos() -> void:
 	_texto(&"TituloMedidor", 16, P.CREMA_CLARA, _negrita)
 	# Blanco: el medidor lo tine con el color de su estado.
 	_texto(&"EstadoMedidor", 15, Color.WHITE)
+	_texto(&"Reloj", 30, P.CREMA_CLARA, _titular)
+	_texto(&"RelojUrgente", 30, P.NARANJA_CLARO, _titular)
+	_texto(&"Objetivo", 21, P.CREMA_CLARA, _negrita)
 	# Sobre placas crema
+	_texto(&"FilaPapel", 20, P.TINTA)
+	_texto(&"FilaPapelDestacada", 22, P.TINTA, _titular)
 	_texto(&"TextoPapel", 17, P.TINTA)
 	_texto(&"TextoPapelSuave", 16, P.TEXTO_APAGADO)
 	_texto(&"SeccionPapel", 18, P.TINTA, _negrita)
@@ -43,6 +48,7 @@ func _textos() -> void:
 	_texto(&"TituloAviso", 30, P.TINTA, _titular)
 	_texto(&"CuentaAviso", 38, P.TINTA, _titular)
 	_texto(&"DetalleAviso", 20, P.TINTA, _negrita)
+	_texto(&"CuentaEscape", 76, P.TINTA, _titular)
 	# Con placa propia
 	_texto(&"MensajeCentral", 24, P.CREMA_CLARA, _negrita)
 	_tema.set_stylebox(&"normal", &"MensajeCentral",
@@ -50,6 +56,10 @@ func _textos() -> void:
 	_texto(&"TextoError", 17, P.TINTA, _negrita)
 	_texto(&"Tecla", 15, P.TINTA, _negrita)
 	_tema.set_stylebox(&"normal", &"Tecla", _tecla(P.CREMA_CLARA, 8, 1))
+	# Suelta sobre el mundo: contorno grueso en lugar de placa.
+	_texto(&"CuentaGrande", 130, P.CREMA_CLARA, _titular)
+	_tema.set_color(&"font_outline_color", &"CuentaGrande", P.TINTA)
+	_tema.set_constant(&"outline_size", &"CuentaGrande", 26)
 	_texto(&"EtiquetaIp", 22, P.TINTA, _titular)
 	_tema.set_stylebox(&"normal", &"EtiquetaIp",
 			_placa(P.CREMA, P.CREMA_SOMBRA, P.TINTA, 12, 4))
@@ -94,6 +104,13 @@ func _botones() -> void:
 			P.CREMA_CLARA, 20, 12)
 	_tema.set_font_size(&"font_size", &"BotonPrincipal", 28)
 	_tema.set_font(&"font", &"BotonPrincipal", _titular)
+
+	# El mismo naranja, para los paneles pequenos de la partida.
+	_tema.set_type_variation(&"BotonEmpezar", &"Button")
+	_boton(&"BotonEmpezar", P.NARANJA, P.NARANJA_CLARO, P.NARANJA_SOMBRA, P.TINTA,
+			P.CREMA_CLARA, 12, 6)
+	_tema.set_font_size(&"font_size", &"BotonEmpezar", 18)
+	_tema.set_font(&"font", &"BotonEmpezar", _negrita)
 
 	_tema.set_type_variation(&"BotonPartida", &"Button")
 	_boton(&"BotonPartida", P.VERDE_HONDO, P.VERDE_MEDIO, P.VERDE_SOMBRA, P.CREMA_CLARA,

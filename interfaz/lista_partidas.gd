@@ -83,6 +83,8 @@ func _crear_invitacion() -> Label:
 func _motivo_bloqueo(partida: Dictionary) -> String:
 	if not partida["compatible"]:
 		return tr("Otra versión")
+	if partida.get("en_curso", false):
+		return tr("Ya ha empezado")
 	if partida["jugadores"] >= partida["maximo"]:
 		return tr("Llena")
 	return ""

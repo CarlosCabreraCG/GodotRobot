@@ -5,6 +5,11 @@
 [ext_resource type="AudioStream" path="res://audio/golpe.wav" id="3"]
 [ext_resource type="AudioStream" path="res://audio/cambio_estado.wav" id="4"]
 [ext_resource type="AudioStream" path="res://audio/confusion.wav" id="5"]
+[ext_resource type="AudioStream" path="res://audio/alarma_escape.wav" id="6"]
+[ext_resource type="AudioStream" path="res://audio/apertura_boveda.wav" id="7"]
+[ext_resource type="AudioStream" path="res://audio/cuenta_preparacion.wav" id="8"]
+[ext_resource type="AudioStream" path="res://audio/fin_ronda.wav" id="9"]
+[ext_resource type="AudioStream" path="res://audio/emergencia.wav" id="10"]
 
 [node name="Sonidos" type="Node"]
 script = ExtResource("1")
@@ -21,4 +26,23 @@ volume_db = -4.0
 
 [node name="Confusion" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5")
+volume_db = -3.0
+
+[node name="AlarmaEscape" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+
+[node name="AperturaBoveda" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7")
+volume_db = -2.0
+
+[node name="CuentaPreparacion" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+volume_db = -4.0
+
+[node name="FinRonda" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9")
+volume_db = -2.0
+
+[node name="Emergencia" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10")
 volume_db = -3.0
