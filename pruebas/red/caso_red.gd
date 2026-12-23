@@ -43,7 +43,7 @@ func despues() -> void:
 			if linea.contains("ERROR:"):
 				fallos.append("%s: %s" % [registro.get_file(), linea])
 		if fallos.is_empty():
-			DirAccess.remove_absolute(registro)
+			await _borrar_registro(registro)
 
 func _al_fallar(motivo: String) -> void:
 	_fallida = motivo

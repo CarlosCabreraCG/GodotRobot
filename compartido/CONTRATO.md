@@ -115,13 +115,13 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - `SALA` es el juego libre de la F1: bóveda abierta, robot en ESPERA, sin salidas ni puntos. `Red.permitir_entradas(true)` solo en `SALA`.
 - `Partida` expone, solo para el anfitrión: `empezar_partida() -> bool` (desde `SALA`, con `Valores.JUGADORES_MINIMOS`) y `volver_a_sala() -> void` (desde `FINAL`). El HUD los usa mediante el grupo `partida`; es la única dependencia permitida.
 - Reparto: al empezar cada ronda, 2 salidas al azar por jugador, sin repetir. La aparición también cambia. En `EMERGENCIA`, todas las activas valen para cualquiera.
-- Escape: quien lo posee está dentro de una salida que le vale, y carga al robot o este le sigue a menos de 4 m. Si deja de cumplirse, `escape_cancelado` y la cuenta vuelve a empezar.
+- Escape: quien lo posee está dentro de una salida que le vale, y carga al robot o este le sigue a menos de 4 m; una vez iniciada, se tolera hasta `Valores.DISTANCIA_CANCELAR_ESCAPE`. Si deja de cumplirse, `escape_cancelado` y la cuenta vuelve a empezar.
 - Si a los 10 min hay una cuenta de escape en marcha, se deja terminar o cancelarse antes de forzar el final.
 - Si alguien se va, se conservan los puntos de los demás y sus salidas dejan de estar activas. Con un solo jugador, vuelta a `SALA`.
 - `instantanea` incluye fase, tiempo, salidas y puntos.
 - Fuera de `SALA`, `PERSECUCION` y `EMERGENCIA`, `Partida` rechaza las acciones sobre el robot. El golpe vale también en `INFILTRACION` y hace soltar la palanca.
 - Nombres de jugador en pantalla según su índice: Estrella, Rayo, Trébol y Corona, con su color.
-- Tecla nueva: acción `usar` (R), mantener pulsada ante una palanca. Intro está reservada para que el anfitrión empiece o vuelva a la sala.
+- Tecla nueva: acción `usar` (R), mantener pulsada ante una palanca. Vale también si ya se mantenía al llegar o al quedar libre. Intro está reservada para que el anfitrión empiece o vuelva a la sala.
 - Si la bóveda sigue cerrada en el minuto 8, continúa `INFILTRACION`; al abrirse pasa directamente a `EMERGENCIA`. Si nadie la abre, la ronda acaba sin puntos en el minuto 10.
 - En `RESULTADO` y `FINAL` los jugadores se mueven, sin golpes ni acciones sobre el robot.
 
@@ -130,6 +130,7 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - `func permitir_entradas(permitir: bool) -> void`, solo anfitrión. Si no se permite, quien intenta entrar recibe por `conexion_fallida` el motivo "La partida ya ha empezado".
 - Al cerrarse la entrada, quien aún estaba cargando sale con ese mismo motivo; `jugador_listo` no se emite con la entrada cerrada.
 - Un jugador listo que pasa 6 s sin responder se da por perdido: nadie bloquea el juego tanto tiempo.
+- `func responde(id: int) -> bool`, solo anfitrión: `false` si lleva 1,6 s sin dar señales. Entonces suelta la palanca y su cuenta de escape se detiene, sin cancelarse, hasta que vuelva o se vaya.
 - Cada partida de `partidas_encontradas` lleva además `en_curso: bool`.
 
 ## Modelos (agente arte-3d)

@@ -36,5 +36,11 @@ func esperar_hasta(condicion: Callable, segundos: float) -> bool:
 		await arbol.process_frame
 	return false
 
+## Registro de una instancia recien cerrada: Windows lo retiene hasta que el proceso acaba.
+func _borrar_registro(ruta: String) -> void:
+	var fin: int = Time.get_ticks_msec() + 2000
+	while DirAccess.remove_absolute(ruta) != OK and Time.get_ticks_msec() < fin:
+		await arbol.process_frame
+
 func esperar(segundos: float) -> void:
 	await esperar_hasta(func() -> bool: return false, segundos)

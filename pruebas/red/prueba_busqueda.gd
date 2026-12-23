@@ -18,7 +18,7 @@ func antes() -> void:
 
 func despues() -> void:
 	_red.partidas_encontradas.disconnect(_al_encontrar)
-	super()
+	await super()
 
 func _al_encontrar(partidas: Array[Dictionary]) -> void:
 	_lista = partidas

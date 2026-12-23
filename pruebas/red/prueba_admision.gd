@@ -19,7 +19,7 @@ func antes() -> void:
 func despues() -> void:
 	_red.jugador_listo.disconnect(_al_estar_listo)
 	_red.jugador_salio.disconnect(_al_salir)
-	super()
+	await super()
 
 func _al_estar_listo(id: int) -> void:
 	_listos.append(id)

@@ -43,6 +43,8 @@ const DURACION_RESULTADO: float = 8.0
 const SALIDAS_POR_JUGADOR: int = 2
 const DURACION_ESCAPE: float = 5.0
 const DISTANCIA_ESCAPE_SIGUIENDO: float = 4.0
+## Mayor que la anterior para que la cuenta no parpadee en el limite.
+const DISTANCIA_CANCELAR_ESCAPE: float = 5.5
 const PUNTOS_ESCAPE: int = 4
 const PUNTOS_FINAL_FORZADO: int = 1
 

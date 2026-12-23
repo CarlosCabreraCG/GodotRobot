@@ -38,6 +38,8 @@ const ENTRE_LATIDOS: float = 0.5
 const SILENCIO_MAXIMO: float = 6.0
 ## Lo mas que cuenta un fotograma como silencio: un tiron propio no es culpa del otro.
 const SILENCIO_POR_FOTOGRAMA: float = 0.25
+## Tres latidos perdidos: aun no se le expulsa, pero no puede ganar ni sostener nada.
+const SILENCIO_SIN_RESPUESTA: float = 1.6
 ## Saludo previo a cualquier llamada remota: estas letras y la version en u32. No lo
 ## cambies: es lo que permite a copias de versiones distintas entenderse.
 const SALUDO: String = "GRV:"
@@ -188,6 +190,10 @@ func detener_busqueda() -> void:
 
 func direcciones_locales() -> PackedStringArray:
 	return BusquedaLocal.direcciones_locales()
+
+## Solo anfitrion: false si ese jugador lleva un momento sin dar senales.
+func responde(id: int) -> bool:
+	return _silencio.get(id, 0.0) < SILENCIO_SIN_RESPUESTA
 
 func avisar_listo() -> void:
 	match _modo:

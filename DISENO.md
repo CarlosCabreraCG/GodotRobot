@@ -103,7 +103,7 @@ El cómplice gana más si traiciona a tiempo, y el poseedor gana más si se libr
 
 - Primera versión: 8 puntos fijos. Se activan 2 por jugador y se reparten al azar en cada ronda. Ampliación futura: 16.
 - Todos ven las salidas activas y a quién pertenecen.
-- La cuenta empieza sola al cumplirse las condiciones. Solo vale para el poseedor, en una salida suya y con el robot cargado o siguiéndolo a menos de 4 m (A).
+- La cuenta empieza sola al cumplirse las condiciones. Solo vale para el poseedor, en una salida suya y con el robot cargado o siguiéndolo a menos de 4 m (A). Con la cuenta en marcha se toleran 5,5 m (A).
 - **Cuenta atrás de 5 s** con alarma para todos. Se reinicia si pierde al robot o abandona la zona.
 
 ## 7. Modos
