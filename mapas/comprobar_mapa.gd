@@ -47,16 +47,25 @@ func _comprobar() -> void:
 	for grupo: String in ["aparicion_jugador", "aparicion_robot"]:
 		for nodo: Node in get_nodes_in_group(grupo):
 			puntos[String(nodo.name)] = (nodo as Node3D).global_position
+	var salidas: Array[Salida] = _comprobar_salidas(mapa)
+	for salida: Salida in salidas:
+		puntos["salida %d" % salida.numero] = _centro(salida)
+	var boveda := get_first_node_in_group("boveda") as Boveda
+	for i: int in boveda.palancas().size():
+		puntos["palanca %d" % (i + 1)] = boveda.palancas()[i].global_position - boveda.palancas()[i].global_basis.z * 0.5
 	_comprobar_hueco(mapa, puntos)
 	_comprobar_rutas(puntos, "con enlaces")
 	_comprobar_islas(mapa)
 	_mostrar_distancias("con enlaces (robot)")
+	var siguiendo: Array[float] = _distancias(salidas)
 	for enlace: Node in _todos_los_enlaces():
 		(enlace as NavigationLink3D).enabled = false
 	await _esperar_navegacion()
 	# Sin enlaces solo queda andar: es lo que puede hacer quien va cargando.
 	_comprobar_rutas(puntos, "solo andando")
 	_mostrar_distancias("solo andando (cargando)")
+	_comprobar_reparto(salidas, siguiendo, _distancias(salidas))
+	await _comprobar_boveda(mapa, boveda)
 	await _comprobar_saltos(mapa)
 	print("RESULTADO: %s (%d fallos)" % ["CORRECTO" if _fallos == 0 else "FALLO", _fallos])
 	mapa.queue_free()
@@ -167,6 +176,162 @@ func _mostrar_distancias(modo: String) -> void:
 		for i: int in range(1, ruta.size()):
 			largo += ruta[i].distance_to(ruta[i - 1])
 		print("    %s -> robot, %s: %.1f m" % [nodo.name, modo, largo])
+
+
+# --- Boveda y salidas ---
+
+func _centro(salida: Salida) -> Vector3:
+	return salida.to_global(Vector3(0, 0, -Salida.FONDO / 2.0))
+
+
+func _comprobar_salidas(mapa: Node3D) -> Array[Salida]:
+	var salidas: Array[Salida] = []
+	for nodo: Node in get_nodes_in_group("salida"):
+		salidas.append(nodo as Salida)
+	salidas.sort_custom(func(a: Salida, b: Salida) -> bool: return a.numero < b.numero)
+	_exigir(range(1, 9) == salidas.map(func(s: Salida) -> int: return s.numero), "salidas de la 1 a la 8")
+	_exigir(Salida.ANCHO >= 3.0 and Salida.FONDO >= 3.0, "zonas de al menos 3 x 3 m")
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	var caja := BoxShape3D.new()
+	caja.size = Vector3(Salida.ANCHO - 0.1, 2.4, Salida.FONDO - 0.1)
+	consulta.shape = caja
+	consulta.collision_mask = Medidas.CAPA_MUNDO
+	var libres: int = 0
+	var bien: int = 0
+	for salida: Salida in salidas:
+		consulta.transform = Transform3D(salida.global_basis, _centro(salida) + Vector3.UP * 1.3)
+		libres += int(mapa.get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty())
+		var x: float = Salida.ANCHO / 2.0
+		var z: float = -Salida.FONDO
+		var acierta: bool = true
+		for dentro: Vector3 in [Vector3(0, 0, z / 2.0), Vector3(x - 0.1, 0, -0.4), Vector3(0.1 - x, 1.5, z + 0.1)]:
+			acierta = acierta and salida.contiene(salida.to_global(dentro))
+		for fuera: Vector3 in [Vector3(x + 0.1, 0, -1), Vector3(-x - 0.1, 0, -1), Vector3(0, 0, z - 0.1), Vector3(0, 6, -1)]:
+			acierta = acierta and not salida.contiene(salida.to_global(fuera))
+		bien += int(acierta)
+		# Recorre todos los aspectos, repetidos incluidos, y la deja como estaba.
+		for dato: Array in [[true, 0, false], [true, 3, false], [true, 3, false], [true, 0, true], [false, 0, false]]:
+			salida.fijar(dato[0], dato[1], dato[2])
+			salida.fijar_escape(dato[0], Medidas.DURACION_ESCAPE)
+	_exigir(libres == 8, "%d de 8 zonas sin obstaculos" % libres)
+	_exigir(bien == 8, "contiene() acierta en %d de 8 salidas" % bien)
+	return salidas
+
+
+func _distancias(salidas: Array[Salida]) -> Array[float]:
+	var lista: Array[float] = []
+	for salida: Salida in salidas:
+		var ruta: PackedVector3Array = _ruta(Vector3.ZERO, _centro(salida))
+		var largo: float = 0.0
+		for i: int in range(1, ruta.size()):
+			largo += ruta[i].distance_to(ruta[i - 1])
+		lista.append(largo)
+	return lista
+
+
+## Estimacion con la malla: el buscador no siempre da la ruta mas corta, asi que siguiendo se
+## toma la menor de las dos. Los tiempos son distancia entre velocidad.
+func _comprobar_reparto(salidas: Array[Salida], siguiendo: Array[float], cargando: Array[float]) -> void:
+	print("    salida | siguiendo m, s | cargando m, s   (estimado)")
+	var mejor: Array[float] = []
+	for i: int in salidas.size():
+		mejor.append(minf(siguiendo[i], cargando[i]))
+		print("    %d | %.1f, %.1f | %.1f, %.1f" % [salidas[i].numero, mejor[i], mejor[i] / Medidas.VELOCIDAD_JUGADOR,
+				cargando[i], cargando[i] / (Medidas.VELOCIDAD_JUGADOR * Medidas.FACTOR_CARGANDO)])
+	for lista: Array[float] in [mejor, cargando]:
+		_exigir(lista.min() > lista.max() * 0.6, "ninguna salida mucho mas facil: de %.1f a %.1f m" % [lista.min(), lista.max()])
+
+
+func _cuerpo(mapa: Node3D, radio: float, alto: float, lugar: Vector3) -> CharacterBody3D:
+	var cuerpo := CharacterBody3D.new()
+	cuerpo.collision_layer = 0
+	cuerpo.collision_mask = Medidas.CAPA_MUNDO
+	var forma := CapsuleShape3D.new()
+	forma.radius = radio
+	forma.height = alto
+	var colision := CollisionShape3D.new()
+	colision.shape = forma
+	colision.position.y = alto / 2.0
+	cuerpo.add_child(colision)
+	cuerpo.position = lugar
+	mapa.add_child(cuerpo)
+	return cuerpo
+
+
+func _restos(mapa: Node3D) -> bool:
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	var forma := CylinderShape3D.new()
+	forma.radius = Boveda.RADIO + 0.5
+	forma.height = 4.0
+	consulta.shape = forma
+	consulta.transform.origin = Vector3.UP * 2.05
+	consulta.collision_mask = 0x7FFFFFFF & ~Medidas.CAPA_ZONAS
+	return not mapa.get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
+func _comprobar_boveda(mapa: Node3D, boveda: Boveda) -> void:
+	var palancas: Array[Node3D] = boveda.palancas()
+	var separadas: float = palancas[0].global_position.distance_to(palancas[1].global_position)
+	_exigir(palancas.size() == 2 and separadas > 8.0, "dos palancas a %.1f m" % separadas)
+	_exigir(not (mapa.get_node("Navegacion") as Node).is_ancestor_of(boveda), "la boveda no cuenta para la navegacion")
+	_exigir(not _restos(mapa), "empieza abierta y sin restos")
+	boveda.fijar_abierta(false)
+	for i: int in 3:
+		await physics_frame
+	var ojos: Vector3 = Vector3.UP * 1.5
+	var rayo := PhysicsRayQueryParameters3D.create(palancas[0].global_position + ojos,
+			palancas[1].global_position + ojos, Medidas.CAPA_MUNDO)
+	_exigir(mapa.get_world_3d().direct_space_state.intersect_ray(rayo).is_empty(), "palancas a la vista con la boveda cerrada")
+	# Desde fuera se corre y se salta sin parar hacia el centro, tambien desde encima; desde
+	# dentro, el robot empuja hacia todos los lados.
+	var fuera: Array[CharacterBody3D] = []
+	var dentro: Array[CharacterBody3D] = []
+	for i: int in 24:
+		var rumbo := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 24.0)
+		fuera.append(_cuerpo(mapa, Medidas.RADIO_JUGADOR, Medidas.ALTURA_JUGADOR, rumbo * 3.0 + Vector3.UP * 0.05))
+		fuera.append(_cuerpo(mapa, Medidas.RADIO_JUGADOR, Medidas.ALTURA_JUGADOR, rumbo * 0.8 + Vector3.UP * 3.5))
+		dentro.append(_cuerpo(mapa, Medidas.RADIO_ROBOT, Medidas.ALTURA_ROBOT, Vector3.UP * 0.05))
+	for paso: int in 100:
+		await physics_frame
+		for i: int in fuera.size():
+			_empujar(fuera[i], -fuera[i].position * Vector3(1, 0, 1))
+		for i: int in dentro.size():
+			_empujar(dentro[i], Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 24.0))
+	var entran: int = 0
+	var salen: int = 0
+	for cuerpo: CharacterBody3D in fuera:
+		var plano := Vector2(cuerpo.position.x, cuerpo.position.z)
+		entran += int(plano.length() < Boveda.RADIO and cuerpo.position.y < Boveda.ALTO - 0.1)
+	for cuerpo: CharacterBody3D in dentro:
+		salen += int(Vector2(cuerpo.position.x, cuerpo.position.z).length() > Boveda.RADIO or cuerpo.position.y > Boveda.ALTO)
+	_exigir(entran == 0, "cerrada: entran %d de %d" % [entran, fuera.size()])
+	_exigir(salen == 0, "cerrada: salen %d de %d" % [salen, dentro.size()])
+	# Quien esta pegado a la pared no se mueve al abrirse.
+	var vecino: CharacterBody3D = fuera[0]
+	vecino.position = Vector3(Boveda.RADIO + 0.1 + Medidas.RADIO_JUGADOR + 0.02, 0.05, 0)
+	vecino.velocity = Vector3.ZERO
+	for i: int in range(1, fuera.size()):
+		fuera[i].free()
+	for cuerpo: CharacterBody3D in dentro:
+		cuerpo.free()
+	var antes: Vector3 = vecino.position
+	boveda.fijar_abierta(true)
+	for i: int in 60:
+		await physics_frame
+		vecino.velocity.y -= Medidas.GRAVEDAD / 60.0
+		vecino.move_and_slide()
+	_exigir(Vector2(vecino.position.x - antes.x, vecino.position.z - antes.z).length() < 0.01, "al abrirse no empuja a quien esta al lado")
+	vecino.free()
+	await physics_frame
+	_exigir(not _restos(mapa), "abierta de nuevo y sin restos")
+
+
+func _empujar(cuerpo: CharacterBody3D, rumbo: Vector3) -> void:
+	var avance: Vector3 = rumbo.normalized() * Medidas.VELOCIDAD_JUGADOR
+	cuerpo.velocity = Vector3(avance.x, cuerpo.velocity.y - Medidas.GRAVEDAD / 60.0, avance.z)
+	if cuerpo.is_on_floor():
+		cuerpo.velocity.y = Medidas.IMPULSO_SALTO
+	cuerpo.move_and_slide()
 
 
 # --- Saltos con fisica real ---

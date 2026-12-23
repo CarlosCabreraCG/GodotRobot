@@ -41,6 +41,13 @@ const FOSO_X2 := 12.0
 const FOSO_Z1 := 8.0
 const FOSO_Z2 := 12.2
 
+## Pie de cada salida, de la 1 a la 8 en el sentido del reloj. La coordenada libre es impar para
+## encajar con los paneles de 2 m. comprobar_mapa.gd imprime sus distancias.
+const SALIDAS: Array[Vector3] = [
+	Vector3(-13, 0, -25), Vector3(15, 0, -25), Vector3(25, 0, -17), Vector3(13, 0, 25),
+	Vector3(-7, 0, 25), Vector3(-19, 0, 25), Vector3(-25, 0, 11), Vector3(-25, 0, -17),
+]
+
 ## Recast deja la malla entre 0,3 y 0,4 m por encima del suelo; se baja al guardarla.
 const DESFASE_MALLA := 0.3
 
@@ -83,7 +90,10 @@ func _generar() -> void:
 	await physics_frame
 	_region.bake_navigation_mesh(false)
 	_limpiar_malla(_region.navigation_mesh)
-	Vestido.new().vestir(_raiz, _solidos, _dentro_de_solido)
+	# Despues de hornear: ni la boveda ni las salidas cuentan para la navegacion.
+	var huecos: Array[AABB] = _crear_salidas()
+	_raiz.add_child((load("res://mapas/boveda.tscn") as PackedScene).instantiate())
+	Vestido.new().vestir(_raiz, _solidos, _dentro_de_solido, huecos)
 	var malla: NavigationMesh = _region.navigation_mesh
 	var error: Error = ResourceSaver.save(malla, RUTA_MALLA)
 	malla.take_over_path(RUTA_MALLA)
@@ -235,6 +245,27 @@ func _crear_apariciones() -> void:
 		var lugar: Vector3 = esquinas[nombre]
 		_marcador(nombre, "aparicion_jugador", lugar, padre).basis = Basis.looking_at(-lugar)
 	_marcador("Robot", "aparicion_robot", Vector3.ZERO, padre)
+
+
+## Ocho salidas en los limites. Devuelve los huecos que el vestido deja libres.
+func _crear_salidas() -> Array[AABB]:
+	var padre: Node3D = _grupo("Salidas", _raiz)
+	var escena: PackedScene = load("res://mapas/salida.tscn")
+	var huecos: Array[AABB] = []
+	for i: int in SALIDAS.size():
+		var salida := escena.instantiate() as Salida
+		var lugar: Vector3 = SALIDAS[i]
+		salida.name = "Salida%d" % (i + 1)
+		salida.numero = i + 1
+		salida.position = lugar
+		var hacia_dentro := (Vector3(-signf(lugar.x), 0, 0) if absf(lugar.x) == LADO
+				else Vector3(0, 0, -signf(lugar.z)))
+		salida.basis = Basis.looking_at(hacia_dentro)
+		padre.add_child(salida)
+		var ancho: Vector3 = salida.basis.x.abs() * Salida.ANCHO + hacia_dentro.abs() * 2.0
+		ancho.y = Salida.ALTO_HUECO
+		huecos.append(AABB(lugar - Vector3(ancho.x, 0, ancho.z) / 2.0, ancho).grow(-0.05))
+	return huecos
 
 
 func _crear_fuera_del_mapa() -> void:

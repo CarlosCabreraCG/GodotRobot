@@ -48,6 +48,7 @@ const ZONAS: Dictionary = {
 }
 
 var _dentro: Callable
+var _huecos: Array[AABB] = []
 var _padre: Node3D
 var _material: ShaderMaterial
 var _grupos: Dictionary = {}
@@ -55,8 +56,10 @@ var _capa: String = "Mapa"
 
 
 ## solidos: [{nombre, tipo, caja, rampa}]. dentro(punto) dice si un punto cae en un solido.
-func vestir(raiz: Node3D, solidos: Array[Dictionary], dentro: Callable) -> void:
+func vestir(raiz: Node3D, solidos: Array[Dictionary], dentro: Callable,
+		huecos: Array[AABB]) -> void:
 	_dentro = dentro
+	_huecos = huecos
 	_padre = Node3D.new()
 	_padre.name = "Vestido"
 	raiz.add_child(_padre)
@@ -251,7 +254,8 @@ func _cara(origen: Vector3, avance: Vector3, largo: float, alto: float, normal: 
 		for i: int in columnas:
 			var base: Vector3 = origen + avance * ancho * (i + 0.5) + Vector3.UP * y
 			var centro: Vector3 = base + Vector3.UP * alto_fila / 2.0 + normal * 0.05
-			if _tapado(centro, avance * ancho, Vector3.UP * alto_fila):
+			if (_tapado(centro, avance * ancho, Vector3.UP * alto_fila)
+					or _huecos.any(func(hueco: AABB) -> bool: return hueco.has_point(centro))):
 				continue
 			var alta: bool = fila == 3.0
 			_poner("panel_pared" if alta else "panel_pared_bajo", Transform3D(giro * Basis.from_scale(
@@ -476,9 +480,9 @@ func _focos() -> void:
 			[Vector3(-11.7, 4.3, 1.5), Vector3.RIGHT], [Vector3(-17.3, 4.3, 7), Vector3.LEFT],
 			[Vector3(-11.5, 4.3, 15.7), Vector3.FORWARD], [Vector3(8, 4.3, 16.7), Vector3.FORWARD],
 			[Vector3(-9.3, 4.3, 19), Vector3.LEFT], [Vector3(0.3, 4.3, 22), Vector3.RIGHT],
-			[Vector3(17.3, 4.3, 20.2), Vector3.RIGHT], [Vector3(-13, 4.9, -25), Vector3.BACK],
-			[Vector3(13, 4.9, -25), Vector3.BACK], [Vector3(25, 4.9, -2), Vector3.LEFT],
-			[Vector3(-25, 4.9, -17), Vector3.RIGHT]]:
+			[Vector3(17.3, 4.3, 20.2), Vector3.RIGHT], [Vector3(-6, 4.9, -25), Vector3.BACK],
+			[Vector3(9, 4.9, -25), Vector3.BACK], [Vector3(25, 4.9, -2), Vector3.LEFT],
+			[Vector3(-25, 4.9, -8), Vector3.RIGHT]]:
 		var normal: Vector3 = dato[1]
 		_poner("foco", Transform3D(_hacia(normal), (dato[0] as Vector3) - normal * 0.07), 0)
 		_luz(luces, (dato[0] as Vector3) + normal * 1.6 + Vector3.DOWN * 0.9)
