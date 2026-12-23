@@ -94,7 +94,12 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 
 ## Interfaz
 
-`interfaz/hud.tscn`: raíz `CanvasLayer`. Escucha `Eventos`; el id local es `Red.id_local()`. No depende de `Partida`.
+`interfaz/hud.tscn`: raíz `CanvasLayer`. Escucha `Eventos`; el id local es `Red.id_local()`. No depende de `Partida`. Incluye ya los sonidos.
+
+- `Partida` emite `robot_cambio` también al aplicar `instantanea`.
+- `apagado_iniciado` y `apagado_terminado` se emiten solo en la instancia del jugador que apaga.
+- Con el ratón libre, el HUD muestra "Salir de la partida", que llama a `Red.salir()`.
+- Pendiente para la F2: el anfitrión asigna a cada jugador un número del 1 al 4.
 
 ## Pruebas
 
