@@ -226,6 +226,8 @@ func _reglas() -> void:
 func _caidas() -> void:
 	print("Caidas")
 	await _preparar(Vector3(0, 0.05, 6))
+	# Lejos: los jugadores chocan y cortaria el camino al foso.
+	_poner_rival(PISTA)
 	_poner(Vector3(0, 0.05, 7))
 	Red.solicitar(A.CARGAR)
 	await _estado(E.CARGADO, 1, 0.7, "cargar junto al foso")

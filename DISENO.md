@@ -68,10 +68,10 @@ Gritos al ser robado, miedo ante golpes, berrinches al ser maltratado y cariño 
 ## 4. Herramientas
 
 ### Velocidad
-Todos los jugadores corren igual: 7 m/s (A). El perseguidor no tiene bonificación: alcanza gracias al interruptor, a los atajos, al escaneo y a la lentitud de cargar. Si las pruebas muestran que quien huye casi nunca es alcanzado, se revisa.
+Todos los jugadores corren igual: 7 m/s (A). Chocan entre sí: el cuerpo sirve para cortar el paso. El perseguidor no tiene bonificación: alcanza gracias al interruptor, a los atajos, al escaneo y a la lentitud de cargar. Si las pruebas muestran que quien huye casi nunca es alcanzado, se revisa.
 
 ### Interruptor
-- Recarga: 40 s (A). Alcance: todo el mapa.
+- Recarga: 30 s (A). Alcance: todo el mapa.
 - **Aviso** sonoro y visual de 1,5 s (A) para todos; después el robot pasa a Llamado.
 - Si al terminar el aviso el robot está Apagado o Cargado, la llamada falla y la recarga se gasta igual.
 - Si dos jugadores llaman a la vez (avisos solapados, o una llamada nueva con el robot ya Llamado), el robot queda Confundido.

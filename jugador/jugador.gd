@@ -62,7 +62,8 @@ func configurar(id: int, nuevo_indice: int, local: bool) -> void:
 func _ready() -> void:
 	add_to_group(&"jugadores")
 	collision_layer = Valores.CAPA_JUGADORES
-	collision_mask = Valores.CAPA_MUNDO
+	# Un robot no estorba: solo chocan entre si los jugadores.
+	collision_mask = Valores.CAPA_MUNDO | Valores.CAPA_JUGADORES
 	_visual.pintar(indice)
 	_brazo_camara.collision_mask = Valores.CAPA_MUNDO
 	_actualizar_camara()

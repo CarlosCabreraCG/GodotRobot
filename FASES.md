@@ -5,7 +5,7 @@ Una fase no empieza hasta cumplir los criterios de la anterior. El orquestador a
 | Fase | Estado |
 |---|---|
 | F0 Base | Cumplida |
-| F1 Prototipo gris online | Pendiente de validación del usuario |
+| F1 Prototipo gris online | Cumplida |
 | F1.1 Red local y controles | Pendiente de probar en dos PC |
 | F1.2 Estilo 3D | Pendiente del visto bueno del usuario en el juego |
 | F1.3 Estilo de la interfaz | Pendiente del visto bueno del usuario |

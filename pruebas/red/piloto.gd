@@ -106,7 +106,8 @@ func _junto_al_robot(distancia: float) -> Dictionary:
 		sitio = suelo["position"] + Vector3.UP * 0.05
 		var forma: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 		forma.shape = capsula
-		forma.collision_mask = Valores.CAPA_MUNDO
+		forma.collision_mask = Valores.CAPA_MUNDO | Valores.CAPA_JUGADORES
+		forma.exclude = [jugador.get_rid()]
 		forma.transform.origin = sitio + Vector3.UP * (Valores.ALTURA_JUGADOR / 2.0)
 		if not espacio.intersect_shape(forma, 1).is_empty():
 			continue
@@ -114,12 +115,14 @@ func _junto_al_robot(distancia: float) -> Dictionary:
 		return {"posicion": sitio}
 	return {"error": "sin hueco libre junto al robot en %s" % robot}
 
-## Lo lleva a la aparicion mas lejana del robot.
+## Lo lleva a la aparicion libre mas lejana del robot.
 func _alejar() -> Dictionary:
 	var robot: Vector3 = _partida().robot.global_position
 	var mejor: Vector3 = robot
 	for marca: Node3D in get_tree().get_nodes_in_group(&"aparicion_jugador"):
-		if marca.global_position.distance_to(robot) > mejor.distance_to(robot):
+		var ocupada: bool = _partida().jugadores.values().any(func(otro: Jugador) -> bool:
+			return otro != _jugador_local() and otro.global_position.distance_to(marca.global_position) < 2.0)
+		if not ocupada and marca.global_position.distance_to(robot) > mejor.distance_to(robot):
 			mejor = marca.global_position
 	_mover(_jugador_local(), mejor + Vector3.UP * 0.05, robot)
 	return {"posicion": mejor, "distancia": mejor.distance_to(robot)}

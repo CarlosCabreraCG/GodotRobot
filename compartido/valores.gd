@@ -25,7 +25,7 @@ const DURACION_LLAMADA_MAXIMA: float = 20.0
 const DURACION_CONFUSION: float = 4.0
 
 # Herramientas
-const RECARGA_INTERRUPTOR: float = 40.0
+const RECARGA_INTERRUPTOR: float = 30.0
 const DURACION_AVISO_LLAMADA: float = 1.5
 const ALCANCE_GOLPE: float = 2.0
 const RECARGA_GOLPE: float = 1.5
@@ -36,7 +36,7 @@ const EMPUJE_GOLPE: float = 7.0
 const PUERTO: int = 24567
 const PUERTO_BUSQUEDA: int = 24568
 ## Se sube con cada cambio de reglas o mensajes que impida jugar entre copias distintas.
-const VERSION_JUEGO: int = 1
+const VERSION_JUEGO: int = 2
 const MAXIMO_JUGADORES: int = 4
 const ENVIOS_POR_SEGUNDO: float = 20.0
 
