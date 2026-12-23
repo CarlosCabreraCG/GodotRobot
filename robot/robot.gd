@@ -77,8 +77,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var dibujada: Vector3 = global_position
+	var cargador: Jugador = _jugador(poseedor_id) if estado == Tipos.EstadoRobot.CARGADO else null
 	if estado == Tipos.EstadoRobot.CARGADO:
-		var cargador: Jugador = _jugador(poseedor_id)
 		if cargador != null:
 			dibujada = cargador.posicion_visual() + _desfase_en_brazos(cargador)
 			_giro = cargador.ordenes.giro
@@ -91,6 +91,10 @@ func _process(delta: float) -> void:
 		dibujada = _posicion_anterior.lerp(global_position, Engine.get_physics_interpolation_fraction())
 	_visual.global_position = dibujada
 	_visual.animar(estado, _giro, delta)
+	if cargador != null:
+		# Solo el dibujo: acompana el vaiven de quien lo lleva, para no cruzarse con sus brazos.
+		_visual.global_transform = (cargador.soporte_visual()
+				* Transform3D(Basis.IDENTITY, Vector3(0.0, _BRAZOS.y, -_BRAZOS.x)))
 
 
 func colocar(posicion: Vector3) -> void:

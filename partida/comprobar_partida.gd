@@ -2,7 +2,9 @@ extends Node
 ## Juega solo una partida local en el mapa real y comprueba movimiento, reglas y rutas.
 ## El jugador 2 se simula con los mensajes que enviaria un cliente. Devuelve 1 si algo falla.
 ##
-##   ../Godot_v4.7.1-stable_win64_console.exe --headless --path . res://partida/comprobar_partida.tscn
+## Con --fixed-fps no espera al reloj: tarda unos 12 s en vez de varios minutos.
+##
+##   ../Godot_v4.7.1-stable_win64_console.exe --headless --fixed-fps 60 --path . res://partida/comprobar_partida.tscn
 
 const E = Tipos.EstadoRobot
 const A = Tipos.Accion

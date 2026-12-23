@@ -16,7 +16,7 @@ const _CAIDA_MAXIMA: float = 30.0
 const _MARGEN_BORDE: float = 0.1
 ## Una pulsacion un poco antes de aterrizar tambien salta.
 const _MARGEN_PULSACION: float = 0.12
-const _ALTURA_OJOS: float = 1.6
+const ALTURA_OJOS: float = 1.6
 const _DISTANCIA_CAMARA: float = 4.0
 ## Desvio del brazo en tercera persona: la camara queda por encima del hombro derecho y
 ## el cuerpo no tapa lo que hay delante. La direccion de la vista no cambia.
@@ -91,11 +91,11 @@ func _process(delta: float) -> void:
 	_visual.position = desfase
 	_visual.animar(self, delta)
 	if es_local:
-		_brazo_camara.position = desfase + Vector3.UP * _ALTURA_OJOS
+		_brazo_camara.position = desfase + Vector3.UP * ALTURA_OJOS
 		var vista: Basis = Basis.from_euler(Vector3(ordenes.inclinacion, ordenes.giro, 0.0))
 		_brazo_camara.basis = vista if primera_persona else vista * Basis.from_euler(_DESVIO_CAMARA)
-		_visual.visible = (not primera_persona
-				and _brazo_camara.get_hit_length() > _DISTANCIA_OCULTAR)
+		# En primera persona, Visual deja a la vista solo los brazos que hacen algo.
+		_visual.visible = primera_persona or _brazo_camara.get_hit_length() > _DISTANCIA_OCULTAR
 
 
 ## Posicion dibujada: suaviza los pasos de fisica en pantallas de mas de 60 Hz.
@@ -103,6 +103,11 @@ func posicion_visual() -> Vector3:
 	if not es_local or _posicion_anterior.distance_to(global_position) > 2.0:
 		return global_position
 	return _posicion_anterior.lerp(global_position, Engine.get_physics_interpolation_fraction())
+
+
+## Tronco dibujado, con el balanceo de la animacion. El robot en brazos lo acompana.
+func soporte_visual() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, ordenes.giro), posicion_visual()) * _visual.soporte()
 
 
 ## Posicion para validar reglas: la ultima conocida, sin el retraso de la interpolacion.
