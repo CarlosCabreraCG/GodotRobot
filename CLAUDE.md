@@ -39,6 +39,7 @@ El ejecutable de consola está en la carpeta superior:
 
   Muestra la salida al terminar, devuelve el código de Godot y cierra el proceso si supera el límite.
 - Tras clonar o añadir un `class_name`, ejecuta antes `--headless --path . --import`. Si otro agente importa a la vez y falla, espera y reintenta.
+- Batería completa en paralelo: `bash herramientas/probar.sh`. Cada caso debe poder ejecutarse a la vez que los demás (puertos y archivos propios).
 - Al trabajar en paralelo puede haber errores de carpetas ajenas a medio escribir: no los arregles, distínguelos de los tuyos.
 - El usuario suele tener el editor abierto: no lo cierres. Avisa en la entrega de las escenas modificadas para que las recargue.
 - El usuario puede tener Blender abierto: no lo toques. Usa un proceso aparte con `--background --factory-startup`.
