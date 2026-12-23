@@ -62,6 +62,14 @@ Llamadas:
 - Una llamada de otro jugador con el robot ya LLAMADO → CONFUNDIDO de inmediato; ambas llamadas acaban en `CONFUSION`.
 - Los tiempos y recargas vienen de `Valores`. La distancia, la recarga y los 0,5 s de apagar los valida `Partida`.
 
+Aclaraciones:
+- `ordenes.giro = 0` mira a -Z, como `Node3D.rotation.y`; positivo gira a la izquierda.
+- En F1 `Partida` abre la bóveda al empezar: el robot arranca en ESPERA.
+- `Eventos.robot_cambio` se emite una vez por cambio en cada instancia, sin repetir.
+- Una llamada puede recibir `EXITO` y después `CONFUSION`, si otra la interrumpe.
+- `retirar_jugador` descarta el aviso de ese jugador sin emitir `llamada_resuelta`.
+- `devolver_a_espera()` lleva a ESPERA desde cualquier estado salvo BOVEDA; solo la usa `Partida` al reaparecer el robot o al irse un jugador.
+
 ### `Recargas` (`partida/recargas.gd`)
 
 `class_name Recargas extends RefCounted`: `disponible(id: int, accion: Tipos.Accion) -> bool`, `gastar(id: int, accion: Tipos.Accion) -> void`, `restante(id: int, accion: Tipos.Accion) -> float`, `avanzar(delta: float) -> void`. Solo LLAMAR y GOLPEAR tienen recarga; se gasta al iniciar una acción aceptada.
