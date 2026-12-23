@@ -3,6 +3,8 @@ extends Node3D
 ## deduce el movimiento de su posicion dibujada, asi que se ve igual en todas las instancias
 ## sin enviar nada por la red.
 
+const Resalte := preload("res://partida/resalte.gd")
+
 const _RIGIDEZ_REBOTE: float = 260.0
 const _FRENO_REBOTE: float = 15.0
 ## Avance del paso, en radianes: cadencia minima y cuanto crece con la velocidad.
@@ -38,6 +40,7 @@ var _caida: float = 0.0
 var _quieto_en_aire: float = 0.0
 var _piezas: Dictionary[StringName, MeshInstance3D] = {}
 var _reposo: Dictionary[StringName, Vector3] = {}
+var _resalte: Resalte
 ## Esquinas de la suela respecto a la cadera de cada pierna.
 var _suelas: Dictionary[StringName, PackedVector3Array] = {}
 
@@ -61,6 +64,15 @@ func _ready() -> void:
 				_suelas.get_or_add(pierna, PackedVector3Array()).append(
 						Vector3(centro.x + x, caja.position.y, centro.z + z))
 	_cadera = Vector3(0.0, _reposo[_piernas[0]].y, 0.0)
+
+
+## A traves de las paredes. La marca y las franjas lo distinguen sin depender del color.
+func _resaltar(duracion: float, tinte: Color, altura: float, radar: bool) -> void:
+	if _resalte == null:
+		_resalte = Resalte.new()
+		add_child(_resalte)
+		_resalte.preparar(_modelo, tinte, altura, radar)
+	_resalte.mostrar(duracion)
 
 
 ## Copia el material con ese nombre y lo pone en todas las superficies que lo usan.

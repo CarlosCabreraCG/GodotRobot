@@ -50,12 +50,12 @@ func _al_terminar_ronda(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dict
 	_es_final = false
 	_restante = Valores.DURACION_RESULTADO
 	var es_mio: bool = protagonista_id == Red.id_local()
+	var complice_id: int = _buscar_complice(fin, protagonista_id, ganados)
 	var nombre: String = Jugadores.nombre(protagonista_id)
 	_antetitulo.text = tr("FIN DE LA RONDA %d") % _ronda
 	match fin:
 		Tipos.FinRonda.ESCAPE:
-			_titulo.text = tr("¡Has escapado con el robot!") if es_mio \
-					else tr("¡%s escapa con el robot!") % nombre
+			_titulo.text = _titulo_escape(protagonista_id, complice_id)
 		Tipos.FinRonda.FORZADO_CON_POSEEDOR:
 			_titulo.text = tr("Se acabó el tiempo: tenías el robot") if es_mio \
 					else tr("Se acabó el tiempo: lo tenía %s") % nombre
@@ -64,13 +64,38 @@ func _al_terminar_ronda(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dict
 	var protagonistas: Array[int] = []
 	if protagonista_id != Tipos.NADIE:
 		protagonistas.append(protagonista_id)
+	if complice_id != Tipos.NADIE:
+		protagonistas.append(complice_id)
 	_mostrar_ganadores(protagonistas)
 	_tabla.vaciar()
 	for id: int in _ordenar(totales):
 		var suma: int = ganados.get(id, 0)
-		_tabla.anadir(id, "", "+%d" % suma if suma > 0 else "", str(totales[id]))
+		var detalle: String = "+%d" % suma if suma > 0 else ""
+		if complice_id != Tipos.NADIE and suma > 0:
+			detalle = (tr("cómplice  %s") if id == complice_id else tr("con el robot  %s")) % detalle
+		_tabla.anadir(id, "", detalle, str(totales[id]))
 	_actualizar_pie()
 	show()
+
+
+## En un escape, quien puntua sin ser el poseedor es su complice.
+func _buscar_complice(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dictionary) -> int:
+	if fin == Tipos.FinRonda.ESCAPE:
+		for id: int in ganados:
+			if id != protagonista_id and ganados[id] > 0:
+				return id
+	return Tipos.NADIE
+
+
+func _titulo_escape(poseedor_id: int, complice_id: int) -> String:
+	var local: int = Red.id_local()
+	if complice_id == Tipos.NADIE:
+		return tr("¡Has escapado con el robot!") if poseedor_id == local \
+				else tr("¡%s escapa con el robot!") % Jugadores.nombre(poseedor_id)
+	if local in [poseedor_id, complice_id]:
+		return tr("¡Has escapado con %s!") % Jugadores.nombre(
+				complice_id if poseedor_id == local else poseedor_id)
+	return tr("¡%s y %s escapan juntos!") % [Jugadores.nombre(poseedor_id), Jugadores.nombre(complice_id)]
 
 
 func _al_acabar_partida(orden: Array[int], totales: Dictionary) -> void:

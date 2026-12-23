@@ -6,9 +6,9 @@ extends Node3D
 
 const Piezas := preload("res://mapas/piezas_caja.gd")
 const SEPARACION: float = 0.3
-const _APAGADO := Color("5c6b6c")
-const _LIBRE := Color("f2862e")
-const _EN_USO := Color("4fe3a6")
+const APAGADO := Color("5c6b6c")
+const LIBRE := Color("f2862e")
+const EN_USO := Color("4fe3a6")
 const _PETROLEO := Color("16323a")
 const _LATON := Color("c08f3c")
 const _ALTO_EJE: float = 1.35
@@ -34,7 +34,7 @@ func _ready() -> void:
 	fijo.caja(Vector3(0, 2.75, 0.0), Vector3(2.3, 0.95, 0.1), _PETROLEO)
 	_agregar(fijo.terminar())
 	var brazo := Piezas.new()
-	brazo.caja(Vector3(0, 0.2, -0.1), Vector3(0.09, 0.4, 0.07), _APAGADO)
+	brazo.caja(Vector3(0, 0.2, -0.1), Vector3(0.09, 0.4, 0.07), APAGADO)
 	brazo.caja(Vector3(0, 0.4, -0.13), Vector3(0.36, 0.13, 0.13), Color("e06c2a"))
 	_brazo = _agregar(brazo.terminar())
 	_brazo.position.y = _ALTO_EJE
@@ -61,7 +61,7 @@ func _ready() -> void:
 	_base.add_child(_texto, false, Node.INTERNAL_MODE_BACK)
 	_luz = OmniLight3D.new()
 	_luz.position = Vector3(0, 2.4, -1.0)
-	_luz.light_color = _EN_USO
+	_luz.light_color = EN_USO
 	_luz.light_energy = 1.6
 	_luz.omni_range = 5.0
 	_base.add_child(_luz, false, Node.INTERNAL_MODE_BACK)
@@ -90,8 +90,8 @@ func _agregar(malla: Mesh) -> MeshInstance3D:
 
 func _actualizar(animar: bool) -> void:
 	var usada: bool = _en_uso and _disponible
-	_senal.material_override = (Piezas.pintura(_EN_USO, 0.35) if usada
-			else Piezas.pintura(_LIBRE, 0.35) if _disponible else Piezas.pintura(_APAGADO))
+	_senal.material_override = (Piezas.pintura(EN_USO, 0.35) if usada
+			else Piezas.pintura(LIBRE, 0.35) if _disponible else Piezas.pintura(APAGADO))
 	_texto.text = "EN USO" if usada else "PALANCA"
 	_luz.visible = usada
 	# Arriba en reposo; abajo mientras alguien la sostiene.

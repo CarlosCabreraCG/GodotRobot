@@ -10,6 +10,10 @@
 [ext_resource type="AudioStream" path="res://audio/cuenta_preparacion.wav" id="8"]
 [ext_resource type="AudioStream" path="res://audio/fin_ronda.wav" id="9"]
 [ext_resource type="AudioStream" path="res://audio/emergencia.wav" id="10"]
+[ext_resource type="AudioStream" path="res://audio/propuesta.wav" id="11"]
+[ext_resource type="AudioStream" path="res://audio/pacto_hecho.wav" id="12"]
+[ext_resource type="AudioStream" path="res://audio/traicion.wav" id="13"]
+[ext_resource type="AudioStream" path="res://audio/escaneo.wav" id="14"]
 
 [node name="Sonidos" type="Node"]
 script = ExtResource("1")
@@ -46,3 +50,16 @@ volume_db = -2.0
 [node name="Emergencia" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("10")
 volume_db = -3.0
+
+[node name="Propuesta" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11")
+
+[node name="PactoHecho" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12")
+
+[node name="Traicion" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13")
+
+[node name="Escaneo" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14")
+volume_db = -2.0

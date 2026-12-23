@@ -25,6 +25,8 @@ const _INTERVALO_RUMBO: float = 0.8
 const _DISTANCIA_RUMBO: float = 5.0
 ## Respecto al cargador: hacia delante y hacia arriba.
 const _BRAZOS: Vector2 = Vector2(0.5, 0.3)
+## Al trepar va a la espalda, para no meterse en la pared.
+const _ESPALDA: Vector2 = Vector2(-0.45, 0.5)
 
 var maquina: MaquinaRobot = MaquinaRobot.new()
 var estado: Tipos.EstadoRobot:
@@ -35,10 +37,15 @@ var poseedor_id: int:
 		return maquina.poseedor_id
 ## id -> Jugador. Es el mismo diccionario de Partida.
 var jugadores: Dictionary = {}
+## Los pone Partida en cada paso, en el anfitrion: lo que lo arrastran las cintas y si lo frena el vapor.
+var empuje: Vector3 = Vector3.ZERO
+var en_vapor: bool = false
 
 var _giro: float = 0.0
 var _posicion_anterior: Vector3 = Vector3.ZERO
 var _interpolador: InterpoladorRed = InterpoladorRed.new()
+## 0 en brazos, 1 a la espalda. Solo el dibujo.
+var _a_la_espalda: float = 0.0
 var _cargador_id: int = Tipos.NADIE
 var _tiempo_ruta: float = 0.0
 var _tiempo_rumbo: float = 0.0
@@ -50,6 +57,9 @@ var _cruce: PackedVector3Array = []
 var _cruce_trepa: bool = false
 var _cruce_duracion: float = 0.0
 var _cruce_tiempo: float = 0.0
+
+var _en_brazos := Transform3D(Basis.IDENTITY, Vector3(0.0, _BRAZOS.y, -_BRAZOS.x))
+var _en_espalda := Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, _ESPALDA.y, -_ESPALDA.x))
 
 @onready var _agente: NavigationAgent3D = $Agente
 @onready var _visual: Visual = $Visual
@@ -92,9 +102,11 @@ func _process(delta: float) -> void:
 	_visual.global_position = dibujada
 	_visual.animar(estado, _giro, delta)
 	if cargador != null:
+		var meta: float = 1.0 if cargador.postura == Tipos.Postura.TREPANDO else 0.0
+		_a_la_espalda = lerpf(_a_la_espalda, meta, 1.0 - exp(-16.0 * delta))
 		# Solo el dibujo: acompana el vaiven de quien lo lleva, para no cruzarse con sus brazos.
 		_visual.global_transform = (cargador.soporte_visual()
-				* Transform3D(Basis.IDENTITY, Vector3(0.0, _BRAZOS.y, -_BRAZOS.x)))
+				* _en_brazos.interpolate_with(_en_espalda, _a_la_espalda))
 
 
 func colocar(posicion: Vector3) -> void:
@@ -103,6 +115,11 @@ func colocar(posicion: Vector3) -> void:
 	_posicion_anterior = posicion
 	_cruce.clear()
 	_interpolador.reiniciar(posicion, _giro)
+
+
+## Silueta visible a traves de las paredes, solo en esta instancia.
+func resaltar(duracion: float) -> void:
+	_visual.resaltar(duracion)
 
 
 func obtener_estado_red() -> Dictionary:
@@ -145,8 +162,9 @@ func _al_cambiar_estado(anterior: Tipos.EstadoRobot, nuevo: Tipos.EstadoRobot) -
 # --- En brazos ---
 
 func _desfase_en_brazos(cargador: Jugador) -> Vector3:
-	return (Vector3.FORWARD.rotated(Vector3.UP, cargador.ordenes.giro) * _BRAZOS.x
-			+ Vector3.UP * _BRAZOS.y)
+	var lugar: Vector2 = _ESPALDA if cargador.postura == Tipos.Postura.TREPANDO else _BRAZOS
+	return (Vector3.FORWARD.rotated(Vector3.UP, cargador.ordenes.giro) * lugar.x
+			+ Vector3.UP * lugar.y)
 
 
 func _pegar_al_cargador() -> void:
@@ -181,7 +199,10 @@ func _decidir_movimiento(delta: float) -> void:
 	var caida: float = _CAIDA_MAXIMA if estado == Tipos.EstadoRobot.APAGADO else _CAIDA_LENTA
 	velocity = Vector3(plano.x, maxf(velocity.y - Valores.GRAVEDAD * delta, -caida), plano.z)
 	_mirar_hacia(plano, delta)
+	var arrastre: Vector3 = empuje if is_on_floor() else Vector3.ZERO
+	velocity += arrastre
 	move_and_slide()
+	velocity -= arrastre
 
 
 func _seguir(delta: float) -> Vector3:
@@ -212,6 +233,10 @@ func _acudir(delta: float) -> Vector3:
 	if global_position.distance_to(destino) <= Valores.DISTANCIA_LLEGADA_LLAMADA:
 		maquina.llegar_a_llamador()
 		return Vector3.ZERO
+	# Una puerta cerrada o cualquier otro corte sin rodeo posible.
+	if _vigilar_atasco(delta):
+		maquina.devolver_a_espera()
+		return Vector3.ZERO
 	return _hacia(destino, Valores.VELOCIDAD_ROBOT_LLAMADO, delta)
 
 
@@ -238,6 +263,8 @@ func _hacia(destino: Vector3, rapidez: float, delta: float) -> Vector3:
 	if _tiempo_ruta <= 0.0:
 		_tiempo_ruta = _INTERVALO_RUTA
 		_agente.target_position = destino
+	if en_vapor:
+		rapidez *= Valores.FACTOR_ROBOT_VAPOR
 	var siguiente: Vector3 = _agente.get_next_path_position()
 	if not _cruce.is_empty() or _agente.is_navigation_finished():
 		return Vector3.ZERO

@@ -26,6 +26,10 @@ var _fase: Tipos.FaseRonda = Tipos.FaseRonda.SALA
 @onready var _cuenta: AudioStreamPlayer = $CuentaPreparacion
 @onready var _fin: AudioStreamPlayer = $FinRonda
 @onready var _emergencia: AudioStreamPlayer = $Emergencia
+@onready var _propuesta: AudioStreamPlayer = $Propuesta
+@onready var _pacto: AudioStreamPlayer = $PactoHecho
+@onready var _traicion: AudioStreamPlayer = $Traicion
+@onready var _escaneo: AudioStreamPlayer = $Escaneo
 
 
 func _ready() -> void:
@@ -34,8 +38,12 @@ func _ready() -> void:
 	Eventos.llamada_resuelta.connect(_al_resolver_llamada)
 	Eventos.jugador_golpeado.connect(_al_golpear)
 	Eventos.fase_cambio.connect(_al_cambiar_fase)
-	Eventos.escape_iniciado.connect(
-			func(_id: int, _numero: int, _duracion: float) -> void: _alarma.play())
+	Eventos.escape_iniciado.connect(_al_iniciar_escape)
+	Eventos.escaneo_iniciado.connect(_al_escanear)
+	# Los de pacto solo llegan a sus dos miembros.
+	Eventos.pacto_propuesto.connect(_al_proponer_pacto)
+	Eventos.pacto_hecho.connect(func(_id: int) -> void: _pacto.play())
+	Eventos.pacto_terminado.connect(_al_terminar_pacto)
 	Eventos.escape_cancelado.connect(_alarma.stop)
 	Eventos.ronda_terminada.connect(_al_terminar_ronda)
 
@@ -92,3 +100,24 @@ func _al_cambiar_fase(fase: Tipos.FaseRonda, _ronda: int) -> void:
 func _al_terminar_ronda(_como: Tipos.FinRonda, _id: int, _ganados: Dictionary, _totales: Dictionary) -> void:
 	_alarma.stop()
 	_fin.play()
+
+
+## La alarma se acelera hasta el final: si la cuenta es mas corta, entra ya avanzada.
+func _al_iniciar_escape(_id: int, _numero: int, duracion: float) -> void:
+	_alarma.play(maxf(0.0, _alarma.stream.get_length() - duracion))
+
+
+func _al_escanear(jugador_id: int, _duracion: float) -> void:
+	_escaneo.volume_db = -2.0 if jugador_id == Red.id_local() else -7.0
+	_escaneo.play()
+
+
+func _al_proponer_pacto(de_id: int, _a_id: int, _duracion: float) -> void:
+	_propuesta.volume_db = -10.0 if de_id == Red.id_local() else 0.0
+	_propuesta.play()
+
+
+func _al_terminar_pacto(_id: int, como: Tipos.FinPacto, _autor_id: int) -> void:
+	if como == Tipos.FinPacto.ROTO:
+		_pacto.stop()
+		_traicion.play()

@@ -40,7 +40,10 @@ signal mecanismo_cercano(numero: int, tipo: StringName, disponible: bool)
 signal pacto_propuesto(de_id: int, a_id: int, duracion: float)
 signal pacto_propuesta_cerrada(de_id: int, a_id: int)
 signal pacto_hecho(companero_id: int)
-signal pacto_terminado(companero_id: int, fin: Tipos.FinPacto)
+## "autor_id" es quien lo rompio, o NADIE si no fue por ROTO.
+signal pacto_terminado(companero_id: int, fin: Tipos.FinPacto, autor_id: int)
+## El jugador local acaba de hacer: carrerilla, deslizar, trepar o pared.
+signal movimiento_usado(movimiento: StringName)
 ## Segundos en los que no puede volver a pactar con ese jugador.
 signal pacto_bloqueado(companero_id: int, duracion: float)
 @warning_ignore_restore("unused_signal")

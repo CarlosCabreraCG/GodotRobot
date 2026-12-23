@@ -10,6 +10,7 @@ signal tiempo_cambiado(transcurrido: int)
 signal palancas_cambiadas
 signal salidas_cambiadas
 ## Tambien al reanudarse tras una pausa, con lo que quedaba.
+## y al llegar o irse el complice, que cambia lo que dura.
 signal escape_iniciado(jugador_id: int, numero: int, duracion: float)
 signal escape_cancelado
 signal ronda_terminada(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dictionary, totales: Dictionary)
@@ -47,6 +48,8 @@ var salidas: Array[Dictionary] = []
 var escape_id: int = Tipos.NADIE
 var escape_numero: int = SIN_SALIDA
 var escape_restante: float = 0.0
+## Con quien pacto el que escapa, mientras este en su misma salida.
+var escape_complice: int = Tipos.NADIE
 var azar: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _numeros: Array[int] = []
@@ -127,18 +130,19 @@ func salida_vale(id: int, numero: int) -> bool:
 
 ## Hechos de este paso: quien posee al robot, la salida en la que esta (o SIN_SALIDA)
 ## y si lo lleva en brazos o le sigue de cerca. Si no "responde", su cuenta de escape se
-## detiene donde estaba y no empieza ninguna.
+## detiene donde estaba y no empieza ninguna. "complice" es su companero de pacto, solo si
+## esta en esa misma salida.
 func avanzar(delta: float, poseedor: int = Tipos.NADIE, numero: int = SIN_SALIDA,
-		robot_con_el: bool = false, responde: bool = true) -> void:
+		robot_con_el: bool = false, responde: bool = true, complice: int = Tipos.NADIE) -> void:
 	var falta: float = maxf(delta, 0.0)
 	while falta > 0.0:
 		var paso: float = minf(falta, _PASO_MAXIMO)
 		falta -= paso
-		_avanzar_paso(paso, poseedor, numero, robot_con_el, responde)
+		_avanzar_paso(paso, poseedor, numero, robot_con_el, responde, complice)
 
 
 func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool,
-		responde: bool) -> void:
+		responde: bool, complice: int) -> void:
 	match fase:
 		Fase.PREPARACION:
 			if _vence(paso):
@@ -155,7 +159,7 @@ func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool,
 				_terminar(Tipos.FinRonda.FORZADO_SIN_POSEEDOR, Tipos.NADIE)
 		Fase.PERSECUCION, Fase.EMERGENCIA:
 			_correr_tiempo(paso)
-			_perseguir(paso, poseedor, numero, robot_con_el, responde)
+			_perseguir(paso, poseedor, numero, robot_con_el, responde, complice)
 		Fase.RESULTADO:
 			if _vence(paso):
 				if ronda < Valores.RONDAS:
@@ -165,7 +169,7 @@ func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool,
 
 
 func _perseguir(paso: float, poseedor: int, numero: int, robot_con_el: bool,
-		responde: bool) -> void:
+		responde: bool, complice: int) -> void:
 	_comprobar_emergencia()
 	var escapa: bool = poseedor != Tipos.NADIE and robot_con_el and salida_vale(poseedor, numero)
 	if escape_id != Tipos.NADIE:
@@ -173,9 +177,13 @@ func _perseguir(paso: float, poseedor: int, numero: int, robot_con_el: bool,
 			if not responde:
 				_en_pausa = true
 				return
-			if _en_pausa:
-				_en_pausa = false
+			var antes: float = _duracion_escape()
+			escape_complice = complice
+			# Lo ya transcurrido se conserva.
+			escape_restante += _duracion_escape() - antes
+			if (_en_pausa or _duracion_escape() != antes) and escape_restante > _EPSILON:
 				escape_iniciado.emit(escape_id, escape_numero, escape_restante)
+			_en_pausa = false
 			escape_restante -= paso
 			if escape_restante <= _EPSILON:
 				_terminar(Tipos.FinRonda.ESCAPE, poseedor)
@@ -188,8 +196,14 @@ func _perseguir(paso: float, poseedor: int, numero: int, robot_con_el: bool,
 	elif escapa and responde:
 		escape_id = poseedor
 		escape_numero = numero
-		escape_restante = Valores.DURACION_ESCAPE
-		escape_iniciado.emit(poseedor, numero, Valores.DURACION_ESCAPE)
+		escape_complice = complice
+		escape_restante = _duracion_escape()
+		escape_iniciado.emit(poseedor, numero, escape_restante)
+
+
+func _duracion_escape() -> float:
+	return (Valores.DURACION_ESCAPE if escape_complice == Tipos.NADIE
+			else Valores.DURACION_ESCAPE_PACTO)
 
 
 func _comprobar_emergencia() -> void:
@@ -255,6 +269,7 @@ func _olvidar_escape() -> void:
 	escape_id = Tipos.NADIE
 	escape_numero = SIN_SALIDA
 	escape_restante = 0.0
+	escape_complice = Tipos.NADIE
 	_en_pausa = false
 
 
@@ -265,12 +280,16 @@ func _cancelar_escape() -> void:
 
 
 func _terminar(fin: Tipos.FinRonda, protagonista: int) -> void:
+	var complice: int = escape_complice
 	_olvidar_escape()
 	_soltar_palancas()
 	var ganados: Dictionary = {}
 	for id: int in puntos:
 		ganados[id] = 0
-	if fin == Tipos.FinRonda.ESCAPE:
+	if fin == Tipos.FinRonda.ESCAPE and complice != Tipos.NADIE:
+		ganados[protagonista] = Valores.PUNTOS_PACTO_POSEEDOR
+		ganados[complice] = Valores.PUNTOS_PACTO_COMPLICE
+	elif fin == Tipos.FinRonda.ESCAPE:
 		ganados[protagonista] = Valores.PUNTOS_ESCAPE
 	elif fin == Tipos.FinRonda.FORZADO_CON_POSEEDOR:
 		ganados[protagonista] = Valores.PUNTOS_FINAL_FORZADO

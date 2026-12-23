@@ -10,6 +10,9 @@ const EscenaJugador: PackedScene = preload("res://jugador/jugador.tscn")
 const EscenaRobot: PackedScene = preload("res://robot/robot.tscn")
 const CoordinadorRonda := preload("res://partida/coordinador_ronda.gd")
 
+const CoordinadorMecanismos := preload("res://partida/coordinador_mecanismos.gd")
+const CoordinadorPactos := preload("res://partida/coordinador_pactos.gd")
+
 const _ALTURA_APARICION: float = 0.05
 ## Margen de alcance para clientes: el anfitrion ve su posicion con retraso.
 const _TOLERANCIA_CLIENTE: float = 0.75
@@ -21,9 +24,11 @@ const _COSENO_GOLPE: float = 0.5
 var robot: Robot
 ## id -> Jugador
 var jugadores: Dictionary = {}
+var mecanismos: CoordinadorMecanismos = CoordinadorMecanismos.new()
+var pactos: CoordinadorPactos = CoordinadorPactos.new()
 
 var _ronda: CoordinadorRonda = CoordinadorRonda.new()
-var _recargas: Recargas = Recargas.new()
+var _recargas: Recargas = Recargas.new({Tipos.Accion.ESCANEAR: Valores.RECARGA_ESCANEO})
 ## Solo anfitrion. id -> {"accion": APAGAR o CARGAR, "restante": segundos}, por orden de inicio.
 var _apagados: Dictionary = {}
 var _tiempo_envio: float = 0.0
@@ -48,6 +53,11 @@ func _ready() -> void:
 	add_child(robot)
 	robot.colocar(_aparicion_robot())
 	add_child((load(ESCENA_HUD) as PackedScene).instantiate())
+	for coordinador: Node in [mecanismos, pactos]:
+		coordinador.partida = self
+		add_child(coordinador)
+	mecanismos.name = "CoordinadorMecanismos"
+	pactos.name = "CoordinadorPactos"
 	_ronda.name = "CoordinadorRonda"
 	_ronda.partida = self
 	add_child(_ronda)
@@ -82,10 +92,18 @@ func volver_a_sala() -> void:
 
 func _physics_process(delta: float) -> void:
 	_vigilar_tecla_palanca(delta)
+	mecanismos.avanzar(delta)
+	var local: Jugador = jugadores.get(Red.id_local())
+	if local != null:
+		local.empuje = mecanismos.empuje_en(local.global_position)
+		mecanismos.anunciar_cercano(local, _ronda.permite_accionar())
 	if Red.es_anfitrion():
 		_recargas.avanzar(delta)
 		_avanzar_apagados(delta)
+		robot.empuje = mecanismos.empuje_en(robot.global_position)
+		robot.en_vapor = mecanismos.vapor_en(robot.global_position)
 		robot.maquina.avanzar(delta)
+		pactos.avanzar(delta)
 		_ronda.avanzar(delta)
 	_tiempo_envio += delta
 	var intervalo: float = 1.0 / Valores.ENVIOS_POR_SEGUNDO
@@ -125,7 +143,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_palanca_pulsada = true
 		_raton_al_pulsar = Input.mouse_mode
 		_espera_palanca = _ENTRE_SOLICITUDES_PALANCA
-		Red.solicitar(Tipos.Accion.PALANCA_USAR)
+		var hay_mecanismo: bool = (_ronda.permite_accionar() and not _ronda.puede_usar_palanca(local)
+				and mecanismos.mas_cercano(local) >= 0)
+		Red.solicitar(Tipos.Accion.ACCIONAR if hay_mecanismo else Tipos.Accion.PALANCA_USAR)
+	elif evento.is_action_pressed(&"escanear"):
+		Red.solicitar(Tipos.Accion.ESCANEAR)
+	elif evento.is_action_pressed(&"pactar"):
+		Red.solicitar(Tipos.Accion.PACTAR)
 
 
 ## Se consulta en cada paso: el evento de soltar no llega si lo consume un boton, si se
@@ -162,6 +186,9 @@ func _al_recibir_solicitud(id: int, accion: Tipos.Accion) -> void:
 	if accion == Tipos.Accion.PALANCA_DEJAR:
 		_ronda.soltar_palanca(id)
 		return
+	if jugador != null and accion == Tipos.Accion.PACTAR:
+		pactos.pactar(jugador, _ronda.fase)
+		return
 	if jugador == null or jugador.aturdido:
 		return
 	match accion:
@@ -171,6 +198,10 @@ func _al_recibir_solicitud(id: int, accion: Tipos.Accion) -> void:
 		Tipos.Accion.GOLPEAR:
 			if _ronda.permite_golpe():
 				_golpear(jugador)
+			return
+		Tipos.Accion.ACCIONAR:
+			if _ronda.permite_accionar():
+				mecanismos.accionar(jugador)
 			return
 	if not _ronda.permite_robot():
 		return
@@ -193,6 +224,10 @@ func _al_recibir_solicitud(id: int, accion: Tipos.Accion) -> void:
 			maquina.soltar(id)
 		Tipos.Accion.LLAMAR:
 			_llamar(id)
+		Tipos.Accion.ESCANEAR:
+			if _recargas.disponible(id, accion):
+				_gastar(id, accion)
+				Red.difundir_evento(&"escaneo", {"id": id, "duracion": Valores.DURACION_ESCANEO})
 
 
 func al_alcance(jugador: Jugador, pies: Vector3, altura: float, alcance: float) -> bool:
@@ -214,7 +249,7 @@ func _llamar(id: int) -> void:
 		Red.difundir_evento(&"aviso", {"id": id, "duracion": Valores.DURACION_AVISO_LLAMADA})
 
 
-## Un golpe al aire tambien gasta la recarga.
+## Un golpe al aire tambien gasta la recarga. El companero de pacto no es un objetivo.
 func _golpear(atacante: Jugador) -> void:
 	var id: int = atacante.id_jugador
 	if not _recargas.disponible(id, Tipos.Accion.GOLPEAR) or _carga(id):
@@ -224,7 +259,7 @@ func _golpear(atacante: Jugador) -> void:
 	var al_robot: bool = false
 	var mejor: float = INF
 	for otro: Jugador in jugadores.values():
-		if otro == atacante:
+		if otro == atacante or otro.id_jugador == pactos.companero(id):
 			continue
 		var valor: float = _valorar_golpe(atacante, otro.posicion_confirmada(), Valores.ALTURA_JUGADOR)
 		if valor < mejor:
@@ -315,12 +350,13 @@ func reiniciar_robot(encerrado: bool) -> void:
 		robot.maquina.devolver_a_espera()
 	robot.colocar(_aparicion_robot())
 	_recargas.reiniciar()
-	for accion: Tipos.Accion in [Tipos.Accion.LLAMAR, Tipos.Accion.GOLPEAR]:
+	for accion: Tipos.Accion in [Tipos.Accion.LLAMAR, Tipos.Accion.GOLPEAR, Tipos.Accion.ESCANEAR]:
 		Red.difundir_evento(&"recarga", {"accion": accion, "duracion": 0.0})
 
 
 func preparar_ronda() -> void:
 	reiniciar_robot(true)
+	mecanismos.reiniciar()
 	var sitios: int = get_tree().get_nodes_in_group(&"aparicion_jugador").size()
 	_desplazamiento = (_desplazamiento + randi_range(1, maxi(sitios - 1, 1))) % sitios
 	for jugador: Jugador in jugadores.values():
@@ -377,6 +413,7 @@ func _al_estar_listo(id: int) -> void:
 func _al_salir_jugador(id: int) -> void:
 	_apagados.erase(id)
 	_recargas.retirar_jugador(id)
+	pactos.retirar_jugador(id)
 	# Con el jugador aun presente, para que el robot caiga donde lo llevaba.
 	robot.maquina.retirar_jugador(id)
 	Red.difundir_evento(&"baja", {"id": id})
@@ -389,13 +426,13 @@ func _instantanea() -> Dictionary:
 		altas.append({"id": jugador.id_jugador, "indice": jugador.indice, "serie": jugador.serie,
 				"posicion": jugador.posicion_confirmada(), "giro": jugador.ordenes.giro})
 	return {"jugadores": altas, "robot": _datos_robot(), "avisos": robot.maquina.obtener_avisos(),
-			"ronda": _ronda.instantanea()}
+			"ronda": _ronda.instantanea(), "mecanismos": mecanismos.instantanea()}
 
 
 # --- Eventos en todas las instancias ---
 
 func _al_recibir_evento(nombre: StringName, datos: Dictionary) -> void:
-	if _ronda.recibir(nombre, datos):
+	if _ronda.recibir(nombre, datos) or mecanismos.recibir(nombre, datos) or pactos.recibir(nombre, datos):
 		return
 	match nombre:
 		&"alta":
@@ -420,6 +457,8 @@ func _al_recibir_evento(nombre: StringName, datos: Dictionary) -> void:
 				caido.colocar(datos["posicion"], datos["giro"], datos["serie"])
 		&"recarga":
 			Eventos.recarga_iniciada.emit(datos["accion"], datos["duracion"])
+		&"escaneo":
+			_aplicar_escaneo(datos["id"], datos["duracion"])
 		&"apagado_iniciado":
 			Eventos.apagado_iniciado.emit(datos["duracion"])
 		&"apagado_terminado":
@@ -461,6 +500,8 @@ func _aplicar_instantanea(datos: Dictionary) -> void:
 	for id: int in datos["avisos"]:
 		Eventos.aviso_llamada.emit(id, datos["avisos"][id])
 	_ronda.aplicar_instantanea(datos["ronda"])
+	for mecanismo: Dictionary in datos["mecanismos"]:
+		mecanismos.aplicar(mecanismo)
 
 
 func _anunciar_jugadores() -> void:
@@ -495,6 +536,15 @@ func _aplicar_golpe(datos: Dictionary) -> void:
 	if victima != null:
 		victima.recibir_golpe(datos["direccion"])
 		Eventos.jugador_golpeado.emit(datos["atacante"], datos["victima"])
+
+
+## Quien escanea ve al robot; los demas lo ven a el.
+func _aplicar_escaneo(id: int, duracion: float) -> void:
+	if id == Red.id_local():
+		robot.resaltar(duracion)
+	elif jugadores.has(id):
+		(jugadores[id] as Jugador).resaltar(duracion)
+	Eventos.escaneo_iniciado.emit(id, duracion)
 
 
 func _al_recibir_estado_jugador(id: int, estado: Dictionary) -> void:

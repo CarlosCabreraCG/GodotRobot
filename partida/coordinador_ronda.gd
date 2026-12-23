@@ -68,6 +68,11 @@ func permite_golpe() -> bool:
 	return _reglas.permite_golpe()
 
 
+## Con la copia que tienen todas: tambien decide que se le ofrece al jugador local.
+func permite_accionar() -> bool:
+	return fase in [Fase.SALA, Fase.INFILTRACION, Fase.PERSECUCION, Fase.EMERGENCIA]
+
+
 func usar_palanca(jugador: Jugador) -> void:
 	_reglas.usar_palanca(jugador.id_jugador, _palanca_libre(jugador, _reglas.ocupantes))
 
@@ -110,8 +115,9 @@ func avanzar(delta: float) -> void:
 	# Aturdido no escapa: un golpe reinicia la cuenta aunque conserve al robot.
 	var con_el: bool = not poseedor.aturdido and (robot.estado == Tipos.EstadoRobot.CARGADO
 			or robot.global_position.distance_to(pies) < limite)
-	_reglas.avanzar(delta, poseedor.id_jugador, _salida_en(poseedor.id_jugador, pies), con_el,
-			Red.responde(poseedor.id_jugador))
+	var salida: Node = _salida_en(poseedor.id_jugador, pies)
+	_reglas.avanzar(delta, poseedor.id_jugador, salida.numero if salida != null else Ronda.SIN_SALIDA,
+			con_el, Red.responde(poseedor.id_jugador), _complice_en(poseedor.id_jugador, salida))
 
 
 func instantanea() -> Dictionary:
@@ -129,6 +135,7 @@ func _al_cambiar_fase(nueva: Fase, ronda: int) -> void:
 	Red.permitir_entradas(nueva == Fase.SALA)
 	if nueva != Fase.EMERGENCIA:
 		partida.cancelar_pendientes()
+	partida.pactos.al_cambiar_fase(nueva)
 	match nueva:
 		Fase.PREPARACION:
 			partida.preparar_ronda()
@@ -144,11 +151,20 @@ func _alcanza(jugador: Jugador, palanca: Node3D) -> bool:
 			Valores.DISTANCIA_INTERACCION)
 
 
-func _salida_en(id: int, posicion: Vector3) -> int:
+func _salida_en(id: int, posicion: Vector3) -> Node:
 	for salida: Node in _salidas_del_mapa():
 		if _reglas.salida_vale(id, salida.numero) and salida.contiene(posicion):
-			return salida.numero
-	return Ronda.SIN_SALIDA
+			return salida
+	return null
+
+
+## Su companero de pacto, si esta en esa misma salida.
+func _complice_en(id: int, salida: Node) -> int:
+	var complice: Jugador = partida.jugadores.get(partida.pactos.companero(id))
+	if (salida == null or complice == null or not Red.responde(complice.id_jugador)
+			or not salida.contiene(complice.posicion_confirmada())):
+		return Tipos.NADIE
+	return complice.id_jugador
 
 
 # --- Todas las instancias ---

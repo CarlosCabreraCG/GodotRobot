@@ -17,6 +17,13 @@ func _init() -> void:
 	_guardar("cuenta_preparacion", Valores.DURACION_PREPARACION + 0.5, _cuenta_preparacion)
 	_guardar("fin_ronda", 1.5, _fin_ronda)
 	_guardar("emergencia", 2.4, _emergencia)
+	_guardar("propuesta", 0.55, _propuesta)
+	_guardar("pacto_hecho", 0.9, _pacto_hecho)
+	_guardar("traicion", 1.7, _traicion)
+	_guardar("escaneo", 1.1, _escaneo)
+	_guardar("puerta", 0.8, _puerta)
+	_guardar("cinta", 0.9, _cinta)
+	_guardar("vapor", 1.6, _vapor)
 	quit()
 
 
@@ -125,3 +132,82 @@ func _emergencia(t: float, duracion: float) -> float:
 	var ciclo: float = duracion / 2.0
 	var fase: float = TAU * 560.0 * t - 200.0 * ciclo * sin(TAU * t / ciclo)
 	return (sin(fase) + 0.35 * sin(fase * 2.0) + 0.2 * sin(fase * 3.0)) * 0.42
+
+
+## Dos notas suaves que quedan en el aire, como una pregunta al oido.
+func _propuesta(t: float, _duracion: float) -> float:
+	return _nota(t, 494.0, 0.0, 9.0) * 0.4 + _nota(t, 740.0, 0.16, 7.0) * 0.45
+
+
+## Apreton de manos: golpe blando y acorde calido.
+func _pacto_hecho(t: float, _duracion: float) -> float:
+	var palmada: float = randf_range(-1.0, 1.0) * exp(-60.0 * t) * 0.4
+	return palmada + (_nota(t, 392.0, 0.08, 4.0) + _nota(t, 494.0, 0.16, 4.0)
+			+ _nota(t, 587.0, 0.24, 4.0) + _nota(t, 784.0, 0.24, 5.0)) * 0.27
+
+
+## Papel que se rasga y trombon burlon que se hunde: "cua, cua, cuaaa".
+func _traicion(t: float, _duracion: float) -> float:
+	if t < 0.3:
+		var tirones: float = 0.55 + 0.45 * signf(sin(TAU * 38.0 * t))
+		return randf_range(-1.0, 1.0) * tirones * minf(1.0, t / 0.05) * 0.55
+	var toque: int = mini(int((t - 0.3) / 0.28), 2)
+	var en_toque: float = t - 0.3 - toque * 0.28
+	var base: float = [311.0, 277.0, 247.0][toque]
+	# La ultima nota cae y tiembla.
+	var fase: float = TAU * base * en_toque
+	if toque == 2:
+		fase += -TAU * 30.0 * en_toque * en_toque + 1.6 * sin(TAU * 6.0 * en_toque)
+	var suma: float = 0.0
+	for armonico: int in range(1, 7):
+		suma += sin(fase * armonico) / armonico
+	var caida: float = exp(-(1.6 if toque == 2 else 5.0) * en_toque)
+	return suma * 0.42 * caida * minf(1.0, en_toque / 0.02)
+
+
+## Pulso de sonar con dos ecos.
+func _escaneo(t: float, _duracion: float) -> float:
+	var suma: float = 0.0
+	for eco: int in 3:
+		var desde: float = t - eco * 0.28
+		if desde > 0.0:
+			suma += sin(TAU * (1250.0 * desde - 250.0 * desde * desde)) * exp(-9.0 * desde) \
+					* minf(1.0, desde / 0.004) * [0.6, 0.25, 0.1][eco]
+	return suma
+
+
+## Persiana de chapa que baja y golpea el suelo.
+func _puerta(t: float, _duracion: float) -> float:
+	if t < 0.35:
+		var lama: float = fmod(t, 0.045)
+		return (randf_range(-0.5, 0.5) + sin(TAU * 330.0 * lama) * 0.5) * exp(-60.0 * lama)
+	var final: float = t - 0.35
+	return (sin(TAU * 62.0 * final) * 0.8 + sin(TAU * 187.0 * final) * 0.35) * exp(-9.0 * final) \
+			+ randf_range(-1.0, 1.0) * exp(-50.0 * final) * 0.4
+
+
+## Motor que frena y arranca al reves.
+func _cinta(t: float, duracion: float) -> float:
+	var medio: float = duracion * 0.45
+	var fase: float = TAU * (190.0 * t - 130.0 * t * t / medio * 0.5)
+	if t > medio:
+		var desde: float = t - medio
+		fase = TAU * (60.0 * desde + 150.0 * desde * desde)
+	var suma: float = 0.0
+	for armonico: int in [1, 2, 3, 5]:
+		suma += sin(fase * armonico) / armonico
+	return suma * 0.4 * (0.75 + 0.25 * sin(TAU * 14.0 * t)) * minf(1.0, (duracion - t) / 0.2)
+
+
+## Escape de vapor: soplido que se apaga, con un silbido al principio.
+func _vapor(t: float, duracion: float) -> float:
+	var fuerza: float = minf(1.0, t / 0.03) * pow(1.0 - t / duracion, 1.3)
+	return (randf_range(-1.0, 1.0) * 0.45 + sin(TAU * 2100.0 * t) * 0.12 * exp(-4.0 * t)) * fuerza
+
+
+func _nota(t: float, frecuencia: float, inicio: float, caida: float) -> float:
+	var desde: float = t - inicio
+	if desde <= 0.0:
+		return 0.0
+	return (sin(TAU * frecuencia * desde) + 0.25 * sin(TAU * frecuencia * 2.0 * desde)) \
+			* exp(-caida * desde) * minf(1.0, desde / 0.006)

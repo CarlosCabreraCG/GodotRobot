@@ -163,6 +163,7 @@ func _separaciones() -> void:
 	_separar(&"ColumnaSeparada", &"VBoxContainer", {&"separation": 12})
 	_separar(&"FilaSeparada", &"HBoxContainer", {&"separation": 16})
 	_separar(&"FilaMedidor", &"HBoxContainer", {&"separation": 10})
+	_separar(&"ColumnasControles", &"HBoxContainer", {&"separation": 28})
 	_separar(&"ListaTeclas", &"GridContainer", {&"h_separation": 10, &"v_separation": 5})
 	_separar(&"RejillaControles", &"GridContainer", {&"h_separation": 14, &"v_separation": 6})
 

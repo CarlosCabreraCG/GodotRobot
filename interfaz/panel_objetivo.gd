@@ -3,6 +3,7 @@ extends PanelContainer
 
 const P := preload("res://interfaz/paleta.gd")
 const Dibujo := preload("res://interfaz/dibujo.gd")
+const MiPacto := preload("res://interfaz/mi_pacto.gd")
 const Jugadores := preload("res://interfaz/jugadores.gd")
 
 var _fase: Tipos.FaseRonda = Tipos.FaseRonda.SALA
@@ -25,6 +26,8 @@ func _ready() -> void:
 	Eventos.palancas_cambio.connect(_al_cambiar_palancas)
 	Eventos.salidas_cambio.connect(_al_cambiar_salidas)
 	Eventos.jugadores_cambio.connect(func(_jugadores: Array[Dictionary]) -> void: _actualizar())
+	Eventos.pacto_hecho.connect(func(_id: int) -> void: _actualizar())
+	Eventos.pacto_terminado.connect(func(_id: int, _fin: Tipos.FinPacto, _autor: int) -> void: _actualizar())
 	_palancas.draw.connect(_dibujar_palancas)
 	_actualizar()
 
@@ -102,6 +105,8 @@ func _frase_robot() -> String:
 		if _mis_salidas.size() == 2:
 			return tr("Llévalo a tu salida: la %s o la %s") % [_mis_salidas[0], _mis_salidas[1]]
 		return tr("Llévalo a tu salida")
+	if MiPacto.es_companero(_poseedor_id):
+		return tr("Acompaña a %s hasta su salida") % Jugadores.nombre(_poseedor_id)
 	if _poseedor_id != Tipos.NADIE:
 		return tr("Quítaselo a %s") % Jugadores.nombre(_poseedor_id)
 	match _estado:

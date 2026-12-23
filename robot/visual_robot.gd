@@ -22,6 +22,7 @@ const _GIRO_CUERDA: Dictionary[Tipos.EstadoRobot, float] = {
 }
 const _LUZ: Color = Color(0.1, 0.9, 1.0)
 const _LUZ_APAGADA: Color = Color(0.08, 0.08, 0.1)
+const _TINTE_RESALTE: Color = Color(0.1, 0.9, 1.0)
 const _PARPADEO: float = 0.13
 ## En brazos, respecto al punto de agarre: atravesado, con la cara hacia delante y arriba.
 ## Ajustado a los brazos de visual_jugador.gd para que no se crucen las mallas.
@@ -46,6 +47,10 @@ func _ready() -> void:
 	_luz = _material_propio("Luz")
 	_luz.emission_enabled = true
 	_colorear()
+
+
+func resaltar(duracion: float) -> void:
+	_resaltar(duracion, _TINTE_RESALTE, 2.0, false)
 
 
 func animar(estado: Tipos.EstadoRobot, giro: float, delta: float) -> void:

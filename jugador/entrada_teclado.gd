@@ -9,6 +9,7 @@ var jugador: Jugador
 
 var _movimiento: Vector2 = Vector2.ZERO
 var _saltar: bool = false
+var _deslizar: bool = false
 
 
 func _ready() -> void:
@@ -28,6 +29,10 @@ func _physics_process(_delta: float) -> void:
 	if saltar != _saltar:
 		_saltar = saltar
 		jugador.ordenes.saltar = saltar
+	var deslizar: bool = Input.is_action_pressed(&"deslizar")
+	if deslizar != _deslizar:
+		_deslizar = deslizar
+		jugador.ordenes.deslizar = deslizar
 
 
 func _unhandled_input(evento: InputEvent) -> void:

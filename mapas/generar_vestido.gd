@@ -84,6 +84,7 @@ func vestir(raiz: Node3D, solidos: Array[Dictionary], dentro: Callable,
 	_sombra(solidos)
 	_foso()
 	_plaza()
+	_parkour()
 	_carteles()
 	_focos()
 	_engranajes()
@@ -271,6 +272,12 @@ func _muro(caja: AABB) -> void:
 	var a_lo_largo_de_x: bool = caja.size.x > caja.size.z
 	_caras(a, b, a.y, alto, PILAR if a_lo_largo_de_x else 0.3, 0.3 if a_lo_largo_de_x else PILAR, Tono.MURO)
 	_cubo(a.x, b.x, alto, b.y, a.z, b.z, Tono.PETROLEO)
+	if a.y > 0.5:
+		# Dintel. El de un hueco bajo lleva el canto claro: por ahi se pasa deslizandose.
+		var bajo: bool = a.y < 1.8
+		_cubo(a.x, b.x, a.y, a.y + (0.2 if bajo else 0.1), a.z, b.z, Tono.CREMA if bajo else Tono.PETROLEO)
+		if bajo:
+			_senalar_hueco(caja)
 	for extremo: int in 2:
 		var p: Vector3 = a
 		var q := Vector3(b.x, alto, b.z)
@@ -282,7 +289,7 @@ func _muro(caja: AABB) -> void:
 			q.z = p.z + PILAR
 		var m: float = 0.004
 		_cubo(p.x + m, q.x - m, p.y, q.y, p.z + m, q.z - m, Tono.PETROLEO)
-		for y: float in [0.3, alto - 0.34]:
+		for y: float in [a.y + 0.3, alto - 0.34]:
 			_cubo(p.x, q.x, y, y + 0.08, p.z, q.z, Tono.LATON)
 
 
@@ -340,6 +347,8 @@ func _trepable(caja: AABB) -> void:
 	var b: Vector3 = caja.end
 	var en_x: bool = caja.size.x > caja.size.z
 	var normal := Vector3.BACK if en_x else Vector3.RIGHT
+	if not _dentro.call(caja.get_center() - normal * 0.2):
+		normal = -normal
 	var giro: Basis = _hacia(normal)
 	var ancho: float = caja.size.x if en_x else caja.size.z
 	var cara: Vector3 = caja.get_center() + normal * 0.05
@@ -403,10 +412,11 @@ func _sombra(solidos: Array[Dictionary]) -> void:
 
 func _foso() -> void:
 	# Borde de peligro al ras del hueco, visible tambien desde el lado contrario.
-	for borde: Array in [[-10.4, 12.0, 7.6, 8.0], [-10.4, 12.0, 12.2, 12.6], [-10.4, -10.0, 8.0, 12.2]]:
+	for borde: Array in [[-10.4, 12.0, 7.6, 8.0], [-10.4, 4.0, 12.2, 12.6], [3.6, 4.0, 12.6, 15.7], [4.0, 12.0, 15.3, 15.7],
+			[-10.4, -10.0, 8.0, 12.2]]:
 		_cubo(borde[0], borde[1], -0.13, 0.012, borde[2], borde[3], Tono.PELIGRO)
 	# Fondo solo visual: quien cae vuelve al mapa antes de llegar.
-	_cubo(-10, 12, -8.1, -7.9, 8, 12.2, Tono.BRASA, 0.5)
+	_cubo(-10, 12, -8.1, -7.9, 8, 15.3, Tono.BRASA, 0.5)
 	var tumbado := Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3.ONE * 2.3)
 	for i: int in 7:
 		_poner("engranaje", Transform3D(tumbado, Vector3(-8.8 + i * 3.27, -7.0, 10.1)), 0,
@@ -417,6 +427,41 @@ func _foso() -> void:
 func _plaza() -> void:
 	_poner("engranaje", Transform3D(Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(2.6, 2.6, 0.05)),
 			Vector3.ZERO), 0, 0.0, 0.0, -0.45)
+
+
+## Galon pintado en el plano de la base, con la punta hacia su +Y.
+func _galon(lugar: Vector3, base: Basis, ancho: float, tono: int) -> void:
+	for lado: float in [-1.0, 1.0]:
+		var giro: Basis = base * Basis(Vector3.BACK, -lado * deg_to_rad(40))
+		_poner("cubo", Transform3D(giro * Basis.from_scale(Vector3(ancho * 0.68, ancho * 0.2, 0.03)),
+				lugar + base * Vector3(lado * ancho * 0.24, 0, 0)), tono)
+
+
+## Galones hacia abajo a los lados del hueco y flechas en el suelo que lo cruzan.
+func _senalar_hueco(caja: AABB) -> void:
+	var en_x: bool = caja.size.x > caja.size.z
+	var centro: Vector3 = caja.get_center()
+	for lado: float in [-1.0, 1.0]:
+		var normal: Vector3 = (Vector3.BACK if en_x else Vector3.RIGHT) * lado
+		var cara: Vector3 = Vector3(centro.x, 0, centro.z) + normal * 0.3
+		_rotulo("DESLIZA", cara + Vector3.UP * 2.1, normal, 0.3)
+		var suelo := Basis(Vector3.UP.cross(normal), -normal, Vector3.UP)
+		for i: int in 2:
+			_galon(cara + normal * (0.5 + i * 0.55), suelo, 1.1, Tono.CREMA)
+
+
+func _parkour() -> void:
+	# Pozo de salto de pared: galones que suben alternando de muro.
+	for i: int in 6:
+		var en_torre: bool = i % 2 == 0
+		var normal := Vector3.FORWARD if en_torre else Vector3.BACK
+		var z: float = -19.0 if en_torre else -21.3
+		var base := Basis(Vector3.UP.cross(normal), Vector3.UP, normal)
+		_galon(Vector3(9, 1.0 + i * 0.95, z) , base, 1.3, Tono.CREMA)
+	# Carrera hacia el tramo ancho del foso.
+	var hacia_sur := Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP)
+	for i: int in 4:
+		_galon(Vector3(8, 0, 2.6 + i * 1.4), hacia_sur, 1.6, Tono.CREMA)
 
 
 ## Texto pintado sobre una placa al ras de la pared.

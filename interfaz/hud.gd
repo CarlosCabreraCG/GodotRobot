@@ -6,6 +6,9 @@ const EstiloPlaca := preload("res://interfaz/estilo_placa.gd")
 const MedidorRecarga := preload("res://interfaz/medidor_recarga.gd")
 const ListaTeclas := preload("res://interfaz/lista_teclas.gd")
 const Jugadores := preload("res://interfaz/jugadores.gd")
+const MiPacto := preload("res://interfaz/mi_pacto.gd")
+const PanelPacto := preload("res://interfaz/panel_pacto.gd")
+const PanelMecanismo := preload("res://interfaz/panel_mecanismo.gd")
 const PanelRonda := preload("res://interfaz/panel_ronda.gd")
 const PanelObjetivo := preload("res://interfaz/panel_objetivo.gd")
 const MarcasSalidas := preload("res://interfaz/marcas_salidas.gd")
@@ -56,6 +59,9 @@ var _apagado_transcurrido: float = 0.0
 @onready var _apagado_barra: ProgressBar = %ApagadoBarra
 @onready var _interruptor: MedidorRecarga = %Interruptor
 @onready var _golpe: MedidorRecarga = %Golpe
+@onready var _escaneo: MedidorRecarga = %Escaneo
+@onready var _pacto: PanelPacto = %Pacto
+@onready var _mecanismo: PanelMecanismo = %PanelMecanismo
 @onready var _ayuda: ListaTeclas = %Ayuda
 @onready var _opciones: VBoxContainer = %Opciones
 @onready var _ip: Label = %Ip
@@ -63,7 +69,7 @@ var _apagado_transcurrido: float = 0.0
 @onready var _medidores: VBoxContainer = $Raiz/Medidores
 @onready var _paneles: Array[Control] = [
 		%PanelRobot, %PanelObjetivo, %PanelEmergencia, %AlarmaEscape, %PanelAviso, %Mensaje,
-		%PanelRonda, _medidores, $Raiz/PanelAyuda, %Opciones]
+		%PanelRonda, _medidores, $Raiz/Derecha, %Opciones, $Raiz/Inferior]
 @onready var _mira: Control = %Mira
 @onready var _panel_ronda: PanelRonda = %PanelRonda
 @onready var _objetivo: PanelObjetivo = %PanelObjetivo
@@ -78,10 +84,17 @@ func _enter_tree() -> void:
 	# Antes que los paneles, para que al recibir el aviso ya conozcan los nombres.
 	Jugadores.olvidar()
 	Eventos.jugadores_cambio.connect(Jugadores.actualizar)
+	MiPacto.olvidar()
+	Eventos.pacto_hecho.connect(MiPacto.al_hacerse)
+	Eventos.pacto_terminado.connect(MiPacto.al_terminar)
+	Eventos.pacto_bloqueado.connect(MiPacto.al_bloquear)
 
 
 func _exit_tree() -> void:
 	Eventos.jugadores_cambio.disconnect(Jugadores.actualizar)
+	Eventos.pacto_hecho.disconnect(MiPacto.al_hacerse)
+	Eventos.pacto_terminado.disconnect(MiPacto.al_terminar)
+	Eventos.pacto_bloqueado.disconnect(MiPacto.al_bloquear)
 
 
 func _ready() -> void:
@@ -98,6 +111,13 @@ func _ready() -> void:
 	Eventos.jugadores_cambio.connect(
 			func(_jugadores: Array[Dictionary]) -> void: _actualizar_robot())
 	Eventos.fase_cambio.connect(_al_cambiar_fase)
+	Eventos.escaneo_iniciado.connect(_al_escanear)
+	Eventos.pacto_hecho.connect(func(_id: int) -> void: _actualizar_ayuda())
+	Eventos.pacto_terminado.connect(
+			func(_id: int, _como: Tipos.FinPacto, _autor: int) -> void: _actualizar_ayuda())
+	Eventos.pacto_propuesto.connect(
+			func(_de: int, _a: int, _duracion: float) -> void: _actualizar_ayuda())
+	Eventos.pacto_propuesta_cerrada.connect(func(_de: int, _a: int) -> void: _actualizar_ayuda())
 	_panel_ronda.empezar_pedido.connect(_empezar_partida)
 	_resultado.volver_pedido.connect(_volver_a_sala)
 	%Salir.pressed.connect(Red.salir)
@@ -156,6 +176,11 @@ func _al_cambiar_fase(fase: Tipos.FaseRonda, _ronda: int) -> void:
 		_emergencia_restante = 0.0
 	if fase == Tipos.FaseRonda.SALA and _fase not in [Tipos.FaseRonda.SALA, Tipos.FaseRonda.FINAL]:
 		_mostrar_mensaje(tr("Faltan jugadores: volvéis a la sala"))
+	if fase == Tipos.FaseRonda.RESULTADO:
+		_mensaje_restante = 0.0
+		_mensaje.hide()
+	if fase == Tipos.FaseRonda.SALA:
+		MiPacto.olvidar()
 	_fase = fase
 	_repartir_espacio()
 	_actualizar_robot()
@@ -170,6 +195,7 @@ func _repartir_espacio() -> void:
 	_marcas.visible = not _resultado.visible and _fase != Tipos.FaseRonda.PREPARACION
 	_panel_ronda.visible = not _resultado.visible
 	_medidores.visible = not _resultado.visible
+	_mecanismo.visible = jugando and _mecanismo.hay_mecanismo() and not _pacto.anunciando()
 	_panel_robot.visible = jugando and not (escapando and hay_llamada)
 	_emergencia.visible = _emergencia_restante > 0.0 and not escapando and not hay_llamada
 	_objetivo.visible = (_objetivo.hay_objetivo() and not escapando and not hay_llamada
@@ -202,6 +228,7 @@ func _actualizar_robot() -> void:
 			or _fase not in FASES_ROBOT)
 	_golpe.bloqueado = ((es_mio and _estado == Tipos.EstadoRobot.CARGADO)
 			or not (_fase in FASES_ROBOT or _fase == Tipos.FaseRonda.INFILTRACION))
+	_escaneo.bloqueado = _fase not in FASES_ROBOT
 	_actualizar_ayuda()
 	_actualizar_aviso()
 
@@ -269,6 +296,15 @@ func _al_iniciar_recarga(accion: Tipos.Accion, duracion: float) -> void:
 			_interruptor.iniciar(duracion)
 		Tipos.Accion.GOLPEAR:
 			_golpe.iniciar(duracion)
+		Tipos.Accion.ESCANEAR:
+			_escaneo.iniciar(duracion)
+
+
+func _al_escanear(jugador_id: int, _duracion: float) -> void:
+	if jugador_id == Red.id_local():
+		_mostrar_mensaje(tr("Ves al robot, y todos te ven a ti"))
+	else:
+		_mostrar_mensaje(tr("%s ha escaneado: mira dónde está") % Jugadores.nombre(jugador_id))
 
 
 func _al_iniciar_apagado(duracion: float) -> void:
@@ -295,10 +331,22 @@ func _actualizar_ayuda() -> void:
 		filas.append(_fila_ayuda(&"usar", "Mantener: palanca"))
 	elif _fase in FASES_ROBOT:
 		_anadir_ayuda_robot(filas)
-	filas.append(_fila_ayuda(&"camara",
-			"Cámara: 1.ª persona" if _primera_persona else "Cámara: 3.ª persona"))
+	_anadir_ayuda_pacto(filas)
+	# En la ronda ya se conoce y solo quitaria sitio.
+	if _fase == Tipos.FaseRonda.SALA:
+		filas.append(_fila_ayuda(&"camara",
+				"Cámara: 1.ª persona" if _primera_persona else "Cámara: 3.ª persona"))
 	filas.append(_fila_ayuda(&"pausa", "Ratón y opciones"))
 	_ayuda.mostrar(filas)
+
+
+func _anadir_ayuda_pacto(filas: Array[PackedStringArray]) -> void:
+	if _fase not in [Tipos.FaseRonda.INFILTRACION, Tipos.FaseRonda.PERSECUCION, Tipos.FaseRonda.EMERGENCIA]:
+		return
+	if MiPacto.companero() != Tipos.NADIE:
+		filas.append(_fila_ayuda(&"pactar", "Romper el pacto"))
+	elif MiPacto.hay_con_quien() and not _pacto.hay_propuesta_recibida():
+		filas.append(_fila_ayuda(&"pactar", "Proponer pacto"))
 
 
 func _anadir_ayuda_robot(filas: Array[PackedStringArray]) -> void:

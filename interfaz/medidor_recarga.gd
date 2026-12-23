@@ -83,6 +83,8 @@ func _dibujar_esfera() -> void:
 	var tinte: Color = P.TEXTO_APAGADO if bloqueado else P.CREMA_CLARA
 	if accion == &"golpear":
 		_dibujar_puno(lienzo, centro, tinte)
+	elif accion == &"escanear":
+		_dibujar_radar(lienzo, centro, tinte)
 	else:
 		_dibujar_interruptor(lienzo, centro, tinte)
 	if bloqueado:
@@ -106,6 +108,19 @@ func _dibujar_puno(lienzo: RID, centro: Vector2, color: Color) -> void:
 	Dibujo.caja(lienzo, Rect2(centro + Vector2(-17, -3), Vector2(34, 15)), color, 6)
 	Dibujo.caja(lienzo, Rect2(centro + Vector2(-19, -2), Vector2(23, 9)), P.TINTA, 4)
 	Dibujo.caja(lienzo, Rect2(centro + Vector2(-19, 0), Vector2(21, 6)), color, 3)
+
+
+## Ojo dentro de una mira.
+func _dibujar_radar(lienzo: RID, centro: Vector2, color: Color) -> void:
+	for i: int in 4:
+		var inicio: float = TAU * i / 4.0
+		Dibujo.arco(lienzo, centro, 16.0, inicio + 0.35, inicio + PI * 0.5 - 0.35, color, 3.0)
+	var ojo: PackedVector2Array = []
+	for i: int in 16:
+		var angulo: float = TAU * i / 16.0
+		ojo.append(centro + Vector2(cos(angulo) * 12.0, sin(angulo) * 7.0 * absf(sin(angulo)) ** 0.3))
+	Dibujo.poligono(lienzo, ojo, color)
+	Dibujo.circulo(lienzo, centro, 4.5, P.NARANJA)
 
 
 ## Mando con antena y ondas.

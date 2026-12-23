@@ -131,7 +131,7 @@ func _abrir_pantalla() -> Control:
 
 
 func _boton(pantalla: Control, nombre: String) -> Button:
-	return pantalla.get_node("%Rejilla").get_node(nombre)
+	return pantalla.get_node("%Rejilla").find_child(nombre, true, false)
 
 
 func _agregar(nodo: Node) -> Node:

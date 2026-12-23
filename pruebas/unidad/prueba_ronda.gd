@@ -203,6 +203,40 @@ func prueba_cuenta_detenida_se_cancela_al_perder_el_robot() -> void:
 	r.avanzar(0.1, NADIE, Ronda.SIN_SALIDA, false, false)
 	igual([r.escape_id, _vistos("cancelado").size()], [NADIE, 1], "se lo quitan")
 
+func prueba_escape_con_complice() -> void:
+	_perseguir(3)
+	var numero: int = _salida_de(1)
+	r.avanzar(0.1, 1, numero, true, true, 2)
+	igual(_vistos("escape"), [["escape", 1, numero, Valores.DURACION_ESCAPE_PACTO]], "cuenta corta")
+	r.avanzar(Valores.DURACION_ESCAPE_PACTO, 1, numero, true, true, 2)
+	igual(_vistos("fin")[0].slice(1, 4), [Fin.ESCAPE, 1, {1: 3, 2: 2, 3: 0}], "puntos de los dos")
+
+func prueba_el_complice_llega_y_se_va() -> void:
+	_perseguir(3)
+	var numero: int = _salida_de(1)
+	r.avanzar(0.1, 1, numero, true)
+	r.avanzar(1.0, 1, numero, true)
+	var solo: float = r.escape_restante
+	r.avanzar(0.1, 1, numero, true, true, 2)
+	igual(_vistos("escape").size(), 2, "se repite al llegar")
+	comprobar(absf(_vistos("escape")[1][3] - (solo - 2.0)) < 0.001, "se conserva lo transcurrido: %s" % [_vistos("escape")])
+	r.avanzar(0.5, 1, numero, true, true, 2)
+	var con_el: float = r.escape_restante
+	r.avanzar(0.1, 1, numero, true)
+	comprobar(absf(_vistos("escape")[2][3] - (con_el + 2.0)) < 0.001, "al irse vuelve a 5 s")
+	igual(_vistos("cancelado"), [], "sin cancelarse")
+	r.avanzar(5.0, 1, numero, true)
+	igual(_vistos("fin")[0].slice(1, 4), [Fin.ESCAPE, 1, {1: 4, 2: 0, 3: 0}], "sin complice al terminar, 4 y 0")
+
+func prueba_complice_que_llega_tarde_acaba_la_cuenta() -> void:
+	_perseguir(3)
+	var numero: int = _salida_de(1)
+	r.avanzar(0.1, 1, numero, true)
+	r.avanzar(4.0, 1, numero, true)
+	r.avanzar(0.05, 1, numero, true, true, 2)
+	igual(_vistos("escape").size(), 1, "sin anunciar una cuenta negativa")
+	igual(_vistos("fin")[0].slice(1, 4), [Fin.ESCAPE, 1, {1: 3, 2: 2, 3: 0}], "ya llevaba mas de 3 s")
+
 func prueba_escape_exige_las_condiciones() -> void:
 	_perseguir()
 	r.avanzar(1.0, 1, _salida_de(2), true)

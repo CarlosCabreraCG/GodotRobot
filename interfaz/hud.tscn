@@ -15,6 +15,10 @@
 [ext_resource type="Script" path="res://interfaz/ficha_jugador.gd" id="13"]
 [ext_resource type="Script" path="res://interfaz/cuenta_preparacion.gd" id="14"]
 [ext_resource type="PackedScene" path="res://interfaz/pantalla_resultado.tscn" id="15"]
+[ext_resource type="Script" path="res://interfaz/panel_pacto.gd" id="16"]
+[ext_resource type="Script" path="res://interfaz/contrato.gd" id="17"]
+[ext_resource type="Script" path="res://interfaz/panel_mecanismo.gd" id="18"]
+[ext_resource type="Script" path="res://interfaz/panel_pistas.gd" id="19"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -321,7 +325,92 @@ layout_mode = 2
 titulo = "Golpe"
 accion = &"golpear"
 
-[node name="PanelAyuda" type="PanelContainer" parent="Raiz"]
+[node name="Escaneo" parent="Raiz/Medidores" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+titulo = "Escaneo"
+accion = &"escanear"
+
+[node name="Inferior" type="VBoxContainer" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PanelMecanismo" type="PanelContainer" parent="Raiz/Inferior"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"PanelHud"
+script = ExtResource("18")
+
+[node name="Fila" type="HBoxContainer" parent="Raiz/Inferior/PanelMecanismo"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Tecla" type="Label" parent="Raiz/Inferior/PanelMecanismo/Fila"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Tecla"
+horizontal_alignment = 1
+
+[node name="Uso" type="Label" parent="Raiz/Inferior/PanelMecanismo/Fila"]
+layout_mode = 2
+
+[node name="Pacto" type="VBoxContainer" parent="Raiz/Inferior"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("16")
+
+[node name="Propuestas" type="VBoxContainer" parent="Raiz/Inferior/Pacto"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Anuncio" type="VBoxContainer" parent="Raiz/Inferior/Pacto"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ColumnaJunta"
+
+[node name="Contrato" type="Control" parent="Raiz/Inferior/Pacto/Anuncio"]
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("17")
+
+[node name="Placa" type="PanelContainer" parent="Raiz/Inferior/Pacto/Anuncio"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"PanelError"
+
+[node name="Textos" type="VBoxContainer" parent="Raiz/Inferior/Pacto/Anuncio/Placa"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ColumnaJunta"
+
+[node name="Titulo" type="Label" parent="Raiz/Inferior/Pacto/Anuncio/Placa/Textos"]
+layout_mode = 2
+theme_type_variation = &"TituloAviso"
+horizontal_alignment = 1
+
+[node name="Detalle" type="Label" parent="Raiz/Inferior/Pacto/Anuncio/Placa/Textos"]
+layout_mode = 2
+theme_type_variation = &"TextoError"
+horizontal_alignment = 1
+
+[node name="Derecha" type="VBoxContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -335,9 +424,38 @@ offset_bottom = -14.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
+
+[node name="PanelPistas" type="PanelContainer" parent="Raiz/Derecha"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_type_variation = &"PanelHud"
+script = ExtResource("19")
+
+[node name="Columna" type="VBoxContainer" parent="Raiz/Derecha/PanelPistas"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Raiz/Derecha/PanelPistas/Columna"]
+layout_mode = 2
+theme_type_variation = &"TextoDestacado"
+text = "PRUÉBALO AHORA"
+
+[node name="Lista" type="GridContainer" parent="Raiz/Derecha/PanelPistas/Columna"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ListaTeclas"
+columns = 2
+script = ExtResource("7")
+
+[node name="PanelAyuda" type="PanelContainer" parent="Raiz/Derecha"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
 theme_type_variation = &"PanelHud"
 
-[node name="Ayuda" type="GridContainer" parent="Raiz/PanelAyuda"]
+[node name="Ayuda" type="GridContainer" parent="Raiz/Derecha/PanelAyuda"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2

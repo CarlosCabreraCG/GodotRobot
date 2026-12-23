@@ -127,7 +127,7 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 
 ## Movimiento, pactos y mecanismos (F2.2)
 
-Teclas nuevas: `deslizar` (Mayús, mantener), `escanear` (C), `pactar` (G). `usar` (R) también acciona mecanismos: `Partida` solicita `PALANCA_USAR` junto a una palanca de la bóveda y `ACCIONAR` junto a un mecanismo.
+Teclas nuevas: `deslizar` (Ctrl, mantener; Mayús repetida abre un aviso de Windows), `escanear` (C), `pactar` (G). `usar` (R) también acciona mecanismos: `Partida` solicita `PALANCA_USAR` junto a una palanca de la bóveda y `ACCIONAR` junto a un mecanismo.
 
 ### Parkour
 - Lo calcula la instancia dueña en `Jugador`, como el resto del movimiento. `ordenes.deslizar` es nueva y `estado_red` añade `postura: Tipos.Postura`.
@@ -143,6 +143,7 @@ Teclas nuevas: `deslizar` (Mayús, mantener), `escanear` (C), `pactar` (G). `usa
 ### Pactos
 - `partida/pactos.gd`, `class_name Pactos extends RefCounted`: reglas puras, solo en el anfitrión. Los eventos van con `enviar_evento_a` a los dos miembros y a nadie más.
 - `PACTAR`: con pacto, lo rompe; con una propuesta de alguien cercano, la acepta; si no, propone al más cercano sin pacto. No vale en `SALA`, `PREPARACION`, `RESULTADO` ni `FINAL`, ni con menos de 3 jugadores.
+- Si quedan menos de 3 jugadores, el pacto acaba con `BAJA`.
 - Los miembros no se golpean: el golpe pasa al siguiente objetivo posible.
 - Escape: la cuenta necesita 3 s mientras el cómplice esté dentro de la misma salida, y 5 s si no. Lo ya transcurrido se conserva; al cambiar se repite `escape_iniciado` con lo que queda. Puntos: 3 y 2 si el cómplice está dentro al terminar; si no, 4 y 0.
 
@@ -151,6 +152,7 @@ Teclas nuevas: `deslizar` (Mayús, mantener), `escanear` (C), `pactar` (G). `usa
 - `partida/mecanismos.gd` decide en el anfitrión quién acciona, duración y recarga, y difunde el estado. `instantanea` lo incluye. Cada ronda empiezan en reposo.
 - `activo` significa: puerta cerrada, cinta invertida o vapor saliendo. La puerta y el vapor vuelven solos al reposo.
 - Puerta: cerrada bloquea a jugadores y robot, y corta la navegación por ahí. No aplasta: si hay alguien en el hueco, `func despejado() -> bool` es falso y no se cierra.
+- El sonido de los mecanismos es 3D y sale de `Mecanismo.fijar`, con los archivos de `audio/`.
 - Cinta: empuja a jugadores (lo aplica su dueño) y al robot encendido o apagado, no al que va en brazos.
 - Vapor: tapa la vista dentro y a través de la nube, y frena al robot.
 
