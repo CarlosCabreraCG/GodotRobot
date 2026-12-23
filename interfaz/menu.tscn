@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://interfaz/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://interfaz/tema.tres" id="2"]
+[ext_resource type="Script" path="res://interfaz/lista_partidas.gd" id="3"]
+[ext_resource type="Script" path="res://interfaz/lista_teclas.gd" id="4"]
+[ext_resource type="PackedScene" path="res://interfaz/pantalla_controles.tscn" id="5"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -11,13 +14,13 @@ anchor_bottom = 1.0
 theme = ExtResource("2")
 script = ExtResource("1")
 
-[node name="Fondo" type="ColorRect" parent="."]
+[node name="Fondo" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.12, 0.14, 0.2, 1)
+theme_type_variation = &"FondoMenu"
 
 [node name="Centro" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -27,35 +30,29 @@ anchor_bottom = 1.0
 
 [node name="Columna" type="VBoxContainer" parent="Centro"]
 layout_mode = 2
-theme_override_constants/separation = 6
 
 [node name="Titulo" type="Label" parent="Centro/Columna"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_type_variation = &"TituloJuego"
 text = "Robot Heist"
 horizontal_alignment = 1
 
 [node name="Lema" type="Label" parent="Centro/Columna"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"Subtitulo"
 text = "Entre todos roban un robot. Solo uno se lo queda."
 horizontal_alignment = 1
 
-[node name="Separador" type="Control" parent="Centro/Columna"]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-
 [node name="Paneles" type="HBoxContainer" parent="Centro/Columna"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_type_variation = &"FilaSeparada"
 
 [node name="PanelAcciones" type="PanelContainer" parent="Centro/Columna/Paneles"]
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 
 [node name="Acciones" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones"]
 layout_mode = 2
-theme_override_constants/separation = 12
 
 [node name="Crear" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
 unique_name_in_owner = true
@@ -63,17 +60,33 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Crear partida"
 
+[node name="EtiquetaPartidas" type="Label" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+layout_mode = 2
+text = "Partidas en tu red"
+
+[node name="Desplazable" type="ScrollContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
+custom_minimum_size = Vector2(0, 126)
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Partidas" type="VBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/Desplazable"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("3")
+
 [node name="EtiquetaIp" type="Label" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
 layout_mode = 2
-text = "IP del anfitrión"
+text = "O entra con la IP del anfitrión"
 
 [node name="FilaUnirse" type="HBoxContainer" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
 layout_mode = 2
-theme_override_constants/separation = 10
 
 [node name="Ip" type="LineEdit" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/FilaUnirse"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "127.0.0.1"
@@ -81,15 +94,9 @@ placeholder_text = "127.0.0.1"
 
 [node name="Unirse" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones/FilaUnirse"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 48)
+custom_minimum_size = Vector2(130, 44)
 layout_mode = 2
 text = "Unirse"
-
-[node name="Salir" type="Button" parent="Centro/Columna/Paneles/PanelAcciones/Acciones"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-text = "Salir"
 
 [node name="PanelControles" type="PanelContainer" parent="Centro/Columna/Paneles"]
 layout_mode = 2
@@ -99,38 +106,58 @@ layout_mode = 2
 
 [node name="Titulo" type="Label" parent="Centro/Columna/Paneles/PanelControles/Columna"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"TextoMedio"
 text = "Controles"
 
-[node name="Controles" type="GridContainer" parent="Centro/Columna/Paneles/PanelControles/Columna"]
+[node name="Teclas" type="GridContainer" parent="Centro/Columna/Paneles/PanelControles/Columna"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 2
+size_flags_vertical = 3
+theme_type_variation = &"ListaTeclas"
 columns = 2
+script = ExtResource("4")
+
+[node name="CambiarControles" type="Button" parent="Centro/Columna/Paneles/PanelControles/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+text = "Cambiar controles"
+
+[node name="Salir" type="Button" parent="Centro/Columna/Paneles/PanelControles/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Salir"
 
 [node name="Aviso" type="VBoxContainer" parent="Centro/Columna"]
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 
-[node name="Estado" type="Label" parent="Centro/Columna/Aviso"]
+[node name="Fila" type="HBoxContainer" parent="Centro/Columna/Aviso"]
+layout_mode = 2
+theme_type_variation = &"FilaSeparada"
+alignment = 1
+
+[node name="Estado" type="Label" parent="Centro/Columna/Aviso/Fila"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
+theme_type_variation = &"TextoMedio"
 
-[node name="Cancelar" type="Button" parent="Centro/Columna/Aviso"]
+[node name="Cancelar" type="Button" parent="Centro/Columna/Aviso/Fila"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(160, 40)
+custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Cancelar"
 
 [node name="Error" type="Label" parent="Centro/Columna/Aviso"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"TextoError"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="PantallaControles" parent="." instance=ExtResource("5")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

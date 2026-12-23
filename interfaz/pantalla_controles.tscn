@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaz/pantalla_controles.gd" id="1"]
+
+[node name="PantallaControles" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Velo" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"Velo"
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Centro"]
+layout_mode = 2
+theme_type_variation = &"PanelVentana"
+
+[node name="Columna" type="VBoxContainer" parent="Centro/Panel"]
+layout_mode = 2
+theme_type_variation = &"ColumnaSeparada"
+
+[node name="Titulo" type="Label" parent="Centro/Panel/Columna"]
+layout_mode = 2
+theme_type_variation = &"Titulo"
+text = "Controles"
+horizontal_alignment = 1
+
+[node name="Rejilla" type="GridContainer" parent="Centro/Panel/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(740, 0)
+layout_mode = 2
+theme_type_variation = &"RejillaControles"
+columns = 4
+
+[node name="FilaSensibilidad" type="HBoxContainer" parent="Centro/Panel/Columna"]
+layout_mode = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Etiqueta" type="Label" parent="Centro/Panel/Columna/FilaSensibilidad"]
+layout_mode = 2
+theme_type_variation = &"Subtitulo"
+text = "Sensibilidad del ratón"
+
+[node name="Sensibilidad" type="HSlider" parent="Centro/Panel/Columna/FilaSensibilidad"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 0.05
+
+[node name="ValorSensibilidad" type="Label" parent="Centro/Panel/Columna/FilaSensibilidad"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_type_variation = &"Subtitulo"
+horizontal_alignment = 2
+
+[node name="FilaMensaje" type="HBoxContainer" parent="Centro/Panel/Columna"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+alignment = 1
+
+[node name="Mensaje" type="Label" parent="Centro/Panel/Columna/FilaMensaje"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Subtitulo"
+
+[node name="Intercambiar" type="Button" parent="Centro/Panel/Columna/FilaMensaje"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Intercambiar"
+
+[node name="OtraTecla" type="Button" parent="Centro/Panel/Columna/FilaMensaje"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Elegir otra"
+
+[node name="Pie" type="HBoxContainer" parent="Centro/Panel/Columna"]
+layout_mode = 2
+theme_type_variation = &"FilaSeparada"
+
+[node name="Nota" type="Label" parent="Centro/Panel/Columna/Pie"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Esc siempre libera el ratón."
+
+[node name="Restaurar" type="Button" parent="Centro/Panel/Columna/Pie"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Restaurar controles"
+
+[node name="Volver" type="Button" parent="Centro/Panel/Columna/Pie"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 44)
+layout_mode = 2
+text = "Volver"

@@ -6,7 +6,8 @@ const COLOR_RECARGA: Color = Color(1.0, 0.8, 0.2)
 const COLOR_BLOQUEADO: Color = Color(0.7, 0.72, 0.78)
 
 @export var titulo: String = ""
-@export var tecla: String = ""
+## Accion cuya tecla se muestra.
+@export var accion: StringName = &""
 
 ## La herramienta no se puede usar ahora, con independencia de su recarga.
 var bloqueado: bool = false:
@@ -25,9 +26,16 @@ var _restante: float = 0.0
 
 func _ready() -> void:
 	_titulo.text = titulo
-	_tecla.text = tecla
+	_actualizar_tecla()
+	Eventos.controles_cambiados.connect(_actualizar_tecla)
 	_anillo.draw.connect(_dibujar_anillo)
 	_actualizar()
+
+
+func _actualizar_tecla() -> void:
+	_tecla.text = Controles.texto(accion)
+	# Los nombres largos, como "Rueda arriba", van en letra pequena y varias lineas.
+	_tecla.theme_type_variation = &"TeclaAnillo" if _tecla.text.length() <= 3 else &"TeclaAnilloLarga"
 
 
 func iniciar(duracion: float) -> void:

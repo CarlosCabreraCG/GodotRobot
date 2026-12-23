@@ -16,6 +16,22 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="ventana"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.07, 0.1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.18)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="boton"]
 content_margin_left = 14.0
 content_margin_top = 6.0
@@ -113,6 +129,50 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="alarma"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 10.0
+bg_color = Color(0.45, 0.06, 0.04, 0.92)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.8, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="boton_activo"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.45, 0.3, 0.05, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8, 0.2, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="fondo"]
+bg_color = Color(0.12, 0.14, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="velo"]
+bg_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="barra_fondo"]
+bg_color = Color(0, 0, 0, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="barra_relleno"]
+bg_color = Color(1, 0.8, 0.2, 1)
+
 [resource]
 default_font_size = 16
 Button/font_sizes/font_size = 20
@@ -128,3 +188,62 @@ LineEdit/styles/focus = SubResource("foco")
 LineEdit/styles/normal = SubResource("campo")
 LineEdit/styles/read_only = SubResource("boton_inactivo")
 PanelContainer/styles/panel = SubResource("panel")
+TituloJuego/base_type = &"Label"
+TituloJuego/font_sizes/font_size = 44
+Titulo/base_type = &"Label"
+Titulo/font_sizes/font_size = 28
+TextoGrande/base_type = &"Label"
+TextoGrande/font_sizes/font_size = 22
+TextoMedio/base_type = &"Label"
+TextoMedio/font_sizes/font_size = 20
+Subtitulo/base_type = &"Label"
+Subtitulo/font_sizes/font_size = 18
+TituloAviso/base_type = &"Label"
+TituloAviso/font_sizes/font_size = 32
+CuentaAviso/base_type = &"Label"
+CuentaAviso/colors/font_color = Color(1, 0.8, 0.2, 1)
+CuentaAviso/font_sizes/font_size = 40
+MensajeCentral/base_type = &"Label"
+MensajeCentral/constants/outline_size = 8
+MensajeCentral/font_sizes/font_size = 26
+TextoError/base_type = &"Label"
+TextoError/colors/font_color = Color(1, 0.6, 0.5, 1)
+TextoError/font_sizes/font_size = 20
+Tecla/base_type = &"Label"
+Tecla/colors/font_color = Color(1, 0.85, 0.4, 1)
+Tecla/font_sizes/font_size = 16
+UsoTecla/base_type = &"Label"
+UsoTecla/font_sizes/font_size = 16
+TeclaAnillo/base_type = &"Label"
+TeclaAnillo/font_sizes/font_size = 22
+TeclaAnilloLarga/base_type = &"Label"
+TeclaAnilloLarga/constants/line_spacing = -4
+TeclaAnilloLarga/font_sizes/font_size = 12
+ColumnaJunta/base_type = &"VBoxContainer"
+ColumnaJunta/constants/separation = 0
+ColumnaSeparada/base_type = &"VBoxContainer"
+ColumnaSeparada/constants/separation = 12
+FilaSeparada/base_type = &"HBoxContainer"
+FilaSeparada/constants/separation = 20
+ListaTeclas/base_type = &"GridContainer"
+ListaTeclas/constants/h_separation = 12
+ListaTeclas/constants/v_separation = 1
+RejillaControles/base_type = &"GridContainer"
+RejillaControles/constants/h_separation = 20
+RejillaControles/constants/v_separation = 8
+BotonActivo/base_type = &"Button"
+BotonActivo/styles/normal = SubResource("boton_activo")
+BotonActivo/styles/hover = SubResource("boton_activo")
+BotonPartida/base_type = &"Button"
+BotonPartida/font_sizes/font_size = 17
+PanelAlarma/base_type = &"PanelContainer"
+PanelAlarma/styles/panel = SubResource("alarma")
+FondoMenu/base_type = &"Panel"
+FondoMenu/styles/panel = SubResource("fondo")
+Velo/base_type = &"Panel"
+Velo/styles/panel = SubResource("velo")
+BarraAviso/base_type = &"ProgressBar"
+BarraAviso/styles/background = SubResource("barra_fondo")
+BarraAviso/styles/fill = SubResource("barra_relleno")
+PanelVentana/base_type = &"PanelContainer"
+PanelVentana/styles/panel = SubResource("ventana")

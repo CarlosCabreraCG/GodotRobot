@@ -34,8 +34,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 	var capturado: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if evento is InputEventMouseMotion and capturado:
 		var ordenes: OrdenesJugador = jugador.ordenes
-		ordenes.giro = wrapf(ordenes.giro - evento.screen_relative.x * _SENSIBILIDAD, -PI, PI)
-		ordenes.inclinacion = clampf(ordenes.inclinacion - evento.screen_relative.y * _SENSIBILIDAD,
+		ordenes.giro = wrapf(ordenes.giro - evento.screen_relative.x * _SENSIBILIDAD * Controles.sensibilidad(), -PI, PI)
+		ordenes.inclinacion = clampf(ordenes.inclinacion - evento.screen_relative.y * _SENSIBILIDAD * Controles.sensibilidad(),
 				-_INCLINACION_MAXIMA, _INCLINACION_MAXIMA)
 	elif evento.is_action_pressed(&"camara"):
 		jugador.alternar_camara()

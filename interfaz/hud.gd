@@ -3,7 +3,8 @@ extends CanvasLayer
 
 const IconoRobot := preload("res://interfaz/icono_robot.gd")
 const MedidorRecarga := preload("res://interfaz/medidor_recarga.gd")
-const Controles := preload("res://interfaz/controles.gd")
+const ListaTeclas := preload("res://interfaz/lista_teclas.gd")
+const PantallaControles := preload("res://interfaz/pantalla_controles.gd")
 
 const DURACION_MENSAJE: float = 2.5
 ## Margen para retirar un aviso cuyo resultado no llega (el llamador se fue).
@@ -43,11 +44,16 @@ var _apagado_transcurrido: float = 0.0
 @onready var _apagado_barra: ProgressBar = %ApagadoBarra
 @onready var _interruptor: MedidorRecarga = %Interruptor
 @onready var _golpe: MedidorRecarga = %Golpe
-@onready var _ayuda: GridContainer = %Ayuda
-@onready var _salir: Button = %Salir
+@onready var _ayuda: ListaTeclas = %Ayuda
+@onready var _opciones: VBoxContainer = %Opciones
+@onready var _direccion: Label = %Direccion
+@onready var _otras_direcciones: Label = %OtrasDirecciones
+@onready var _pantalla_controles: PantallaControles = %PantallaControles
 
 
 func _ready() -> void:
+	Controles.aplicar_guardados()
+	Eventos.controles_cambiados.connect(_actualizar_robot)
 	Eventos.robot_cambio.connect(_al_cambiar_robot)
 	Eventos.aviso_llamada.connect(_al_avisar_llamada)
 	Eventos.llamada_resuelta.connect(_al_resolver_llamada)
@@ -56,7 +62,9 @@ func _ready() -> void:
 	Eventos.apagado_iniciado.connect(_al_iniciar_apagado)
 	Eventos.apagado_terminado.connect(_al_terminar_apagado)
 	Eventos.camara_cambiada.connect(_al_cambiar_camara)
-	_salir.pressed.connect(Red.salir)
+	%Salir.pressed.connect(Red.salir)
+	%Controles.pressed.connect(_pantalla_controles.abrir)
+	_mostrar_direccion()
 	_panel_aviso.hide()
 	_mensaje.hide()
 	_apagado.hide()
@@ -64,7 +72,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_salir.visible = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+	_opciones.visible = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
 	if _mensaje_restante > 0.0:
 		_mensaje_restante -= delta
 		_mensaje.visible = _mensaje_restante > 0.0
@@ -129,7 +137,8 @@ func _actualizar_aviso() -> void:
 	if _avisos.size() > 1:
 		detalle = ", ".join(_avisos.keys().map(_nombre_jugador))
 	elif _poseedor_id == Red.id_local() and _estado == Tipos.EstadoRobot.SIGUIENDO:
-		detalle = tr("Evítalo: cárgalo (E) o apágalo (Q)")
+		detalle = (tr("Evítalo: cárgalo (%s) o apágalo (%s)")
+				% [Controles.texto(&"cargar"), Controles.texto(&"robot")])
 	_aviso_detalle.text = detalle
 	_aviso_detalle.visible = not detalle.is_empty()
 
@@ -183,21 +192,41 @@ func _al_cambiar_camara(primera_persona: bool) -> void:
 
 
 func _actualizar_ayuda() -> void:
-	var filas: Array[Array] = []
+	var filas: Array[PackedStringArray] = []
 	match _estado:
 		Tipos.EstadoRobot.ESPERA, Tipos.EstadoRobot.APAGADO:
-			filas.append(["Q", "Reclamar robot"])
+			filas.append(_fila_ayuda(&"robot", "Reclamar robot"))
 		Tipos.EstadoRobot.SIGUIENDO, Tipos.EstadoRobot.LLAMADO:
-			filas.append(["Q", "Apagar robot"])
+			filas.append(_fila_ayuda(&"robot", "Apagar robot"))
 	if _estado == Tipos.EstadoRobot.CARGADO:
 		if _poseedor_id == Red.id_local():
-			filas.append(["E", "Soltar robot"])
+			filas.append(_fila_ayuda(&"cargar", "Soltar robot"))
 	elif _estado not in [Tipos.EstadoRobot.BOVEDA, Tipos.EstadoRobot.CONFUNDIDO]:
-		filas.append(["E", "Cargar robot"])
-	filas.append(["V",
-			"Cámara: 1.ª persona" if _primera_persona else "Cámara: 3.ª persona"])
-	filas.append(["Esc", "Ratón"])
-	Controles.rellenar(_ayuda, filas)
+		filas.append(_fila_ayuda(&"cargar", "Cargar robot"))
+	filas.append(_fila_ayuda(&"camara",
+			"Cámara: 1.ª persona" if _primera_persona else "Cámara: 3.ª persona"))
+	filas.append(_fila_ayuda(&"pausa", "Ratón y opciones"))
+	_ayuda.mostrar(filas)
+
+
+func _fila_ayuda(accion: StringName, uso: String) -> PackedStringArray:
+	return PackedStringArray([Controles.texto(accion), uso])
+
+
+## El anfitrion ve su IP para dictarla a quien no encuentre la partida.
+func _mostrar_direccion() -> void:
+	_direccion.visible = Red.es_anfitrion()
+	_otras_direcciones.hide()
+	if not _direccion.visible:
+		return
+	var direcciones: PackedStringArray = Red.direcciones_locales()
+	if direcciones.is_empty():
+		_direccion.text = tr("Sin conexión a la red local")
+		return
+	_direccion.text = tr("Tu IP: %s") % direcciones[0]
+	if direcciones.size() > 1:
+		_otras_direcciones.text = tr("Si no funciona:") + "\n" + "\n".join(direcciones.slice(1))
+		_otras_direcciones.show()
 
 
 func _mostrar_mensaje(texto: String) -> void:

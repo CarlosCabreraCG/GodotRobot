@@ -6,28 +6,8 @@
 [ext_resource type="Script" path="res://interfaz/mira.gd" id="4"]
 [ext_resource type="PackedScene" path="res://interfaz/medidor_recarga.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://audio/sonidos.tscn" id="6"]
-
-[sub_resource type="StyleBoxFlat" id="aviso"]
-content_margin_left = 28.0
-content_margin_top = 10.0
-content_margin_right = 28.0
-content_margin_bottom = 12.0
-bg_color = Color(0.45, 0.06, 0.04, 0.92)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 0.8, 0.2, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="barra_fondo"]
-bg_color = Color(0, 0, 0, 0.7)
-
-[sub_resource type="StyleBoxFlat" id="barra_relleno"]
-bg_color = Color(1, 0.8, 0.2, 1)
+[ext_resource type="Script" path="res://interfaz/lista_teclas.gd" id="7"]
+[ext_resource type="PackedScene" path="res://interfaz/pantalla_controles.tscn" id="8"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
@@ -71,30 +51,29 @@ offset_bottom = 84.0
 mouse_filter = 2
 
 [node name="Texto" type="Label" parent="Raiz/Apagado"]
+theme_type_variation = &"Subtitulo"
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 text = "Apagando el robot…"
 horizontal_alignment = 1
 
 [node name="ApagadoBarra" type="ProgressBar" parent="Raiz/Apagado"]
+theme_type_variation = &"BarraAviso"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("barra_fondo")
-theme_override_styles/fill = SubResource("barra_relleno")
 max_value = 1.0
 step = 0.001
 show_percentage = false
 
 [node name="Superior" type="VBoxContainer" parent="Raiz"]
+theme_type_variation = &"ColumnaSeparada"
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 14.0
 offset_bottom = 90.0
 mouse_filter = 2
-theme_override_constants/separation = 12
 
 [node name="PanelRobot" type="PanelContainer" parent="Raiz/Superior"]
 unique_name_in_owner = true
@@ -105,7 +84,7 @@ mouse_filter = 2
 [node name="Fila" type="HBoxContainer" parent="Raiz/Superior/PanelRobot"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"FilaSeparada"
 
 [node name="IconoRobot" type="Control" parent="Raiz/Superior/PanelRobot/Fila"]
 unique_name_in_owner = true
@@ -115,26 +94,26 @@ mouse_filter = 2
 script = ExtResource("3")
 
 [node name="Textos" type="VBoxContainer" parent="Raiz/Superior/PanelRobot/Fila"]
+theme_type_variation = &"ColumnaJunta"
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
 [node name="NombreEstado" type="Label" parent="Raiz/Superior/PanelRobot/Fila/Textos"]
+theme_type_variation = &"TextoGrande"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 
 [node name="Poseedor" type="Label" parent="Raiz/Superior/PanelRobot/Fila/Textos"]
+theme_type_variation = &"Subtitulo"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
 
 [node name="PanelAviso" type="PanelContainer" parent="Raiz/Superior"]
+theme_type_variation = &"PanelAlarma"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_styles/panel = SubResource("aviso")
 
 [node name="Columna" type="VBoxContainer" parent="Raiz/Superior/PanelAviso"]
 layout_mode = 2
@@ -143,44 +122,41 @@ mouse_filter = 2
 [node name="Fila" type="HBoxContainer" parent="Raiz/Superior/PanelAviso/Columna"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_type_variation = &"FilaSeparada"
 alignment = 1
 
 [node name="AvisoTitulo" type="Label" parent="Raiz/Superior/PanelAviso/Columna/Fila"]
+theme_type_variation = &"TituloAviso"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 
 [node name="AvisoCuenta" type="Label" parent="Raiz/Superior/PanelAviso/Columna/Fila"]
+theme_type_variation = &"CuentaAviso"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
-theme_override_font_sizes/font_size = 40
 horizontal_alignment = 2
 
 [node name="AvisoBarra" type="ProgressBar" parent="Raiz/Superior/PanelAviso/Columna"]
+theme_type_variation = &"BarraAviso"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("barra_fondo")
-theme_override_styles/fill = SubResource("barra_relleno")
 max_value = 1.5
 step = 0.001
 show_percentage = false
 
 [node name="AvisoDetalle" type="Label" parent="Raiz/Superior/PanelAviso/Columna"]
+theme_type_variation = &"TextoMedio"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
 [node name="Mensaje" type="Label" parent="Raiz/Superior"]
+theme_type_variation = &"MensajeCentral"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
 [node name="Medidores" type="HBoxContainer" parent="Raiz"]
@@ -199,15 +175,16 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 titulo = "Interruptor"
-tecla = "F"
+accion = &"llamar"
 
 [node name="Golpe" parent="Raiz/Medidores" instance=ExtResource("5")]
 unique_name_in_owner = true
 layout_mode = 2
 titulo = "Golpe"
-tecla = "Clic"
+accion = &"golpear"
 
 [node name="Ayuda" type="GridContainer" parent="Raiz"]
+theme_type_variation = &"ListaTeclas"
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3
@@ -222,11 +199,10 @@ offset_bottom = -14.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 0
 columns = 2
+script = ExtResource("7")
 
-[node name="Salir" type="Button" parent="Raiz"]
+[node name="Opciones" type="VBoxContainer" parent="Raiz"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -238,5 +214,32 @@ offset_top = 14.0
 offset_right = -20.0
 offset_bottom = 58.0
 grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Salir" type="Button" parent="Raiz/Opciones"]
+unique_name_in_owner = true
+layout_mode = 2
 focus_mode = 0
 text = "Salir de la partida"
+
+[node name="Controles" type="Button" parent="Raiz/Opciones"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Controles"
+
+[node name="Direccion" type="Label" parent="Raiz/Opciones"]
+unique_name_in_owner = true
+theme_type_variation = &"TextoMedio"
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="OtrasDirecciones" type="Label" parent="Raiz/Opciones"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="PantallaControles" parent="Raiz" instance=ExtResource("8")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
