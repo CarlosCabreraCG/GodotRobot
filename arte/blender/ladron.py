@@ -8,6 +8,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comun import Pieza, exportar, mover, rectangulo, suela  # noqa: E402
 
 CUELLO = 1.17
+SACO = mover(0, 0.86, 0.31, rx=6)
+# Centro del parche; su frente mira hacia atras.
+PARCHE = SACO @ mover(0, -0.055, 0.20, ry=180)
 
 
 def cuerpo():
@@ -16,7 +19,7 @@ def cuerpo():
     # Jersey de pera con dos franjas crema que siguen el mismo perfil.
     jersey = [(0.255, 0.56), (0.305, 0.60), (0.325, 0.68), (0.322, 0.76), (0.312, 0.84), (0.296, 0.92),
               (0.276, 1.00), (0.245, 1.08), (0.19, 1.15), (0.12, 1.18)]
-    p.torno(["Crema" if i in (3, 5) else "Equipo" for i in range(len(jersey) - 1)], jersey, mover(escala=a),
+    p.torno(["Crema" if i in (3, 5) else "Equipo" for i in range(1, len(jersey) - 2)], jersey[1:-1], mover(escala=a),
             lados=20, tapas="")
     # Pantalon y cinturon.
     p.torno("Pantalon", [(0.14, 0.42), (0.24, 0.45), (0.28, 0.52), (0.28, 0.57)], mover(escala=a), lados=16, tapas="a")
@@ -26,13 +29,15 @@ def cuerpo():
     p.torno("Oscuro", [(0.16, 1.11), (0.205, 1.125), (0.215, 1.155), (0.19, 1.19), (0.12, 1.20)],
             mover(escala=(1, 1, 0.92)), lados=14, tapas="")
     # Saco a la espalda, atado arriba y con parche del equipo.
-    s = mover(0, 0.86, 0.31, rx=6)
+    s = SACO
     p.torno("Tela", [(0.10, -0.25), (0.19, -0.22), (0.235, -0.12), (0.235, 0.0), (0.195, 0.10), (0.12, 0.165),
                      (0.06, 0.195)], s @ mover(escala=(1.05, 1, 0.78)), lados=14, tapas="a")
     p.torno("Naranja", [(0.062, 0.185), (0.075, 0.195), (0.075, 0.212), (0.06, 0.22)],
             s @ mover(escala=(1.05, 1, 0.85)), lados=9, tapas="")
     p.torno("Tela", [(0.05, 0.21), (0.085, 0.255), (0.06, 0.262)], s @ mover(escala=(1.05, 1, 0.85)), lados=9)
-    p.placa("Equipo", rectangulo(0.24, 0.20, 0.05, 3), 0.06, s @ mover(0.0, -0.055, 0.175, ry=180, rz=8), bisel=0.01)
+    p.placa("Equipo", rectangulo(0.38, 0.35, 0.07, 3), 0.12, PARCHE @ mover(0, 0, 0.06), bisel=0.012)
+    # Fondo oscuro: los simbolos contrastan igual con los cuatro colores.
+    p.placa("Oscuro", rectangulo(0.325, 0.295, 0.05, 2), 0.012, PARCHE @ mover(0, 0, -0.004), bisel=0)
     # Correa cruzada sobre el pecho.
     correa = []
     for i in range(14):
@@ -40,8 +45,37 @@ def cuerpo():
         yb = 0.90 + 0.19 * math.cos(ang - math.radians(20))
         r = next(r1 + (r2 - r1) * (yb - y1) / (y2 - y1) for (r1, y1), (r2, y2) in zip(jersey, jersey[1:]) if y1 <= yb <= y2)
         correa.append(((r + 0.006) * math.cos(ang), yb, (r + 0.006) * math.sin(ang) * 0.78))
-    p.tubo("Oscuro", correa, 0.024, lados=5, cerrado=True)
+    p.tubo("Oscuro", correa, 0.024, lados=4, cerrado=True)
     return p
+
+
+def simbolo(numero, contorno):
+    """Relieve sobre el parche. El contorno se escribe como se ve desde detras del ladron."""
+    p = Pieza("Simbolo%d" % numero, PARCHE.translation, CUERPO)
+    p.placa("Crema", [(-x, y) for x, y in reversed(contorno)], 0.03, PARCHE @ mover(0, 0, -0.022), bisel=0.006)
+    return p
+
+
+def estrella():
+    return [((0.142 if i % 2 == 0 else 0.066) * math.cos(math.radians(90 + 36 * i)),
+             (0.142 if i % 2 == 0 else 0.066) * math.sin(math.radians(90 + 36 * i)) - 0.008) for i in range(10)]
+
+
+def rayo():
+    return [(0.045, 0.135), (-0.095, -0.025), (-0.012, -0.025), (-0.05, -0.135), (0.095, 0.035), (0.012, 0.035)]
+
+
+def trebol():
+    """Tres hojas redondas y un tallo ancho."""
+    puntos = [(-0.042, -0.135), (0.042, -0.135), (0.018, -0.045)]
+    for cx, cy, inicio in ((0.073, -0.022, -120), (0.0, 0.073, -30), (-0.073, -0.022, 60)):
+        puntos += [(cx + 0.063 * math.cos(math.radians(inicio + 40 * i)),
+                    cy + 0.063 * math.sin(math.radians(inicio + 40 * i))) for i in range(7)]
+    return puntos + [(-0.018, -0.045)]
+
+
+def corona():
+    return [(-0.11, -0.11), (0.11, -0.11), (0.14, 0.085), (0.065, 0.0), (0.0, 0.13), (-0.065, 0.0), (-0.14, 0.085)]
 
 
 def cabeza():
@@ -87,7 +121,7 @@ def cabeza():
 def brazo(nombre, s):
     x, y = s * 0.335, 1.02
     p = Pieza(nombre, (x, y, 0))
-    p.bola("Equipo", 0.092, mover(x, y, 0), lados=11, aros=5)
+    p.bola("Equipo", 0.092, mover(x, y, 0), lados=11, aros=3, desde=-10)
     p.tubo("Equipo", [(x, y, 0), (x + s * 0.028, y - 0.16, 0.012), (x + s * 0.045, y - 0.34, 0.0)],
            [0.090, 0.080, 0.076], lados=11)
     m = mover(x + s * 0.048, y - 0.36, 0, rz=s * 5)
@@ -109,5 +143,7 @@ def pierna(nombre, s):
     return p
 
 
-exportar("ladron", [cuerpo(), cabeza(), brazo("BrazoIzquierdo", -1), brazo("BrazoDerecho", 1),
-                    pierna("PiernaIzquierda", -1), pierna("PiernaDerecha", 1)], 4000)
+CUERPO = cuerpo()
+exportar("ladron", [CUERPO, cabeza(), brazo("BrazoIzquierdo", -1), brazo("BrazoDerecho", 1),
+                    pierna("PiernaIzquierda", -1), pierna("PiernaDerecha", 1)], 4000,
+         [simbolo(1, estrella()), simbolo(2, rayo()), simbolo(3, trebol()), simbolo(4, corona())])

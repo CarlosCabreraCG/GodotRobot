@@ -14,6 +14,7 @@ En metros, frente hacia -Z, sin colisiones. Cada script falla si pasa de 4000 tr
 | `ladron.glb` | 1,8 | `Equipo` (gorro, jersey, mangas y parche del saco) |
 
 - Las mallas tienen varios materiales. No uses `material_override`: borra la cara y las franjas. Recorre las superficies y usa `set_surface_override_material` donde `resource_name` coincida.
+- `Cuerpo` de `ladron.glb` tiene cuatro hijos en el mismo sitio del saco: `Simbolo1` estrella, `Simbolo2` rayo, `Simbolo3` trébol y `Simbolo4` corona. **Vienen todos visibles**: deja solo el del jugador. El límite de triángulos cuenta uno.
 - `Cuerda` gira sobre su eje Z.
 
 ## Fábrica

@@ -259,13 +259,16 @@ def suela(pieza, mat, ancho, largo, alto, x, z, radio=0.08):
                 trasera_visible=True)
 
 
-def exportar(archivo, piezas, limite):
-    """Crea los nodos (los padres primero) y escribe modelos/<archivo>.glb."""
+def exportar(archivo, piezas, limite, alternativas=()):
+    """Crea los nodos (los padres primero) y escribe modelos/<archivo>.glb.
+    De las `alternativas` solo se ve una a la vez: cuenta la mayor."""
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj)
     objetos, total = {}, 0
     for pieza in piezas:
         total += pieza.objeto(objetos)
+    if alternativas:
+        total += max([pieza.objeto(objetos) for pieza in alternativas])
     os.makedirs(MODELOS, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(MODELOS, archivo + ".glb"),
                               export_format="GLB", export_apply=True, export_yup=True,
