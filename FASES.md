@@ -7,7 +7,7 @@ Una fase no empieza hasta cumplir los criterios de la anterior. El orquestador a
 | F0 Base | Cumplida |
 | F1 Prototipo gris online | Pendiente de validación del usuario |
 | F1.1 Red local y controles | Pendiente de probar en dos PC |
-| F1.2 Estilo 3D | Modelos pendientes del visto bueno del usuario |
+| F1.2 Estilo 3D | Modelos aprobados; integrándolos |
 | F1.3 Estilo de la interfaz | Pendiente del visto bueno del usuario |
 | F2 Partida completa | Pendiente |
 | F3 Bots y fábrica | Pendiente |

@@ -114,6 +114,7 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - Piezas rígidas como nodos separados, con el origen en su articulación, para moverlas por código:
   - `robot.glb`: `Torso`, `Cabeza` (hijos `OjoIzquierdo`, `OjoDerecho`, `Bombilla`), `BrazoIzquierdo`, `BrazoDerecho`, `PiernaIzquierda`, `PiernaDerecha`, `Cuerda`.
   - `ladron.glb`: `Cuerpo`, `Cabeza`, `BrazoIzquierdo`, `BrazoDerecho`, `PiernaIzquierda`, `PiernaDerecha`.
+- `Cuerpo` de `ladron.glb` tiene cuatro hijos, `Simbolo1` a `Simbolo4`, sobre el saco: estrella (rojo), rayo (azul), trébol (verde) y corona (amarillo). El código muestra solo el del jugador.
 - Rotación cero en reposo, brazos colgando. Izquierda y derecha son las del personaje.
 - Materiales que el código cambia: `Pintura` (estado del robot), `Luz` (ojos y bombilla) y `Equipo` (color del jugador).
 - Los modelos no llevan colisiones: mandan las cápsulas y las cajas ya validadas.
