@@ -1,6 +1,6 @@
 ---
 name: niveles
-description: Construye los mapas 3D de GodotRobot: prototipo gris, fábrica, rutas, obstáculos, salidas y navegación del robot.
+description: "Construye los mapas 3D de GodotRobot: prototipo gris, fábrica, rutas, obstáculos, salidas y navegación del robot."
 tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 ---
 

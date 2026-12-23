@@ -1,6 +1,6 @@
 ---
 name: interfaz-arte-audio
-description: Crea la interfaz, el arte 3D, las animaciones, los efectos y el sonido de GodotRobot, incluida la personalidad del robot.
+description: "Crea la interfaz, el arte 3D, las animaciones, los efectos y el sonido de GodotRobot, incluida la personalidad del robot."
 tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 ---
 

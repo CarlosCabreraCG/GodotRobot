@@ -1,6 +1,6 @@
 ---
 name: jugabilidad
-description: Implementa jugador, cámaras, parkour, robot, interruptor, golpe, bóveda, salidas, pactos y rondas de GodotRobot.
+description: "Implementa jugador, cámaras, parkour, robot, interruptor, golpe, bóveda, salidas, pactos y rondas de GodotRobot."
 tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 ---
 

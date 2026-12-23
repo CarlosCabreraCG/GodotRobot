@@ -1,6 +1,6 @@
 ---
 name: red
-description: Implementa el multijugador de GodotRobot: conexión, salas, sincronización, latencia y desconexiones.
+description: "Implementa el multijugador de GodotRobot: conexión, salas, sincronización, latencia y desconexiones."
 tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 ---
 

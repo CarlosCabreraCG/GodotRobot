@@ -1,6 +1,6 @@
 ---
 name: bots
-description: Implementa la IA de los bots de GodotRobot, que persiguen, huyen y pactan. Se usa desde la F3.
+description: "Implementa la IA de los bots de GodotRobot, que persiguen, huyen y pactan. Se usa desde la F3."
 tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 ---
 

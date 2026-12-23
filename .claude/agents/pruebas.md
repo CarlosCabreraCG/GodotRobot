@@ -1,6 +1,6 @@
 ---
 name: pruebas
-description: Verifica GodotRobot con pruebas automáticas, partidas multiinstancia y mediciones. No corrige el juego, informa.
+description: "Verifica GodotRobot con pruebas automáticas, partidas multiinstancia y mediciones. No corrige el juego, informa."
 tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 ---
 
