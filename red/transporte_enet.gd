@@ -4,9 +4,11 @@ extends RefCounted
 
 ## Plazas de sobra para poder avisar "partida llena" antes de desconectar.
 const PLAZAS_DE_AVISO: int = 4
-## Milisegundos sin respuesta antes de dar por perdida una conexion.
-const ESPERA_MINIMA_MS: int = 5000
-const ESPERA_MAXIMA_MS: int = 10000
+## Milisegundos sin respuesta antes de dar por perdida una conexion. ENet solo lo mira
+## en cada reintento, cada vez mas espaciados, y puede tardar el doble. Entre jugadores
+## listos manda el latido de red.gd; esto cubre a quien aun esta cargando.
+const ESPERA_MINIMA_MS: int = 8000
+const ESPERA_MAXIMA_MS: int = 15000
 
 ## Texto comprensible del ultimo error.
 var motivo_error: String = ""

@@ -5,8 +5,9 @@ extends RefCounted
 ## Los dos mensajes miden TAMANO bytes, enteros en little-endian:
 ##   pregunta:  "GRB?" + clave u32 + ceros
 ##   respuesta: "GRB!" + clave u32 + partida u32 + version u32 + puerto u16
-##              + jugadores u8 + maximo u8 + ceros
-## No cambies este formato: copias de versiones distintas deben poder reconocerse.
+##              + jugadores u8 + maximo u8 + en_curso u8 (0 o 1) + ceros
+## No cambies lo que ya existe: copias de versiones distintas deben poder reconocerse.
+## Lo nuevo va en bytes que eran cero; una copia anterior los ignora.
 ## Miden lo mismo para que nadie use al anfitrion para amplificar trafico.
 
 const PREGUNTA: String = "GRB?"
@@ -46,7 +47,7 @@ var _clave: int = 0
 var _sondas: Dictionary[String, Dictionary] = {}
 var _proxima_pregunta: int = 0
 var _proxima_revision: int = 0
-## Id de partida -> {"direcciones": {ip: {"visto", "rango"}}, "puerto", "jugadores", "maximo", "version"}
+## Id de partida -> {"direcciones": {ip: {"visto", "rango"}}, "puerto", "jugadores", "maximo", "en_curso", "version"}
 var _vistas: Dictionary[int, Dictionary] = {}
 
 # --- Direcciones ---
@@ -117,7 +118,7 @@ func dejar_de_anunciar() -> void:
 		_anuncio.close()
 		_anuncio = null
 
-func atender_preguntas(jugadores: int, maximo: int) -> void:
+func atender_preguntas(jugadores: int, maximo: int, en_curso: bool) -> void:
 	if _anuncio == null:
 		return
 	for i: int in MAXIMO_PAQUETES_POR_FOTOGRAMA:
@@ -135,6 +136,7 @@ func atender_preguntas(jugadores: int, maximo: int) -> void:
 		respuesta.encode_u16(16, _puerto_partida)
 		respuesta.encode_u8(18, mini(jugadores, maximo))
 		respuesta.encode_u8(19, maximo)
+		respuesta.encode_u8(20, 1 if en_curso else 0)
 		if _anuncio.set_dest_address(ip, puerto) == OK:
 			_anuncio.put_packet(respuesta)
 
@@ -226,6 +228,7 @@ func _leer_respuestas(sonda: Dictionary, ahora: int) -> void:
 		vista["puerto"] = puerto
 		vista["jugadores"] = jugadores
 		vista["maximo"] = maximo
+		vista["en_curso"] = paquete.decode_u8(20) != 0
 		vista["version"] = paquete.decode_u32(12)
 
 func _listar(ahora: int) -> Array[Dictionary]:
@@ -244,7 +247,8 @@ func _listar(ahora: int) -> Array[Dictionary]:
 			continue
 		lista.append({
 			"direccion": mejor, "puerto": vista["puerto"], "jugadores": vista["jugadores"],
-			"maximo": vista["maximo"], "compatible": vista["version"] == _version,
+			"maximo": vista["maximo"], "en_curso": vista["en_curso"],
+			"compatible": vista["version"] == _version,
 		})
 	return lista
 

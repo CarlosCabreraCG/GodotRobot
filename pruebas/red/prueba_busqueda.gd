@@ -1,87 +1,28 @@
-extends "res://pruebas/caso.gd"
+extends "res://pruebas/red/caso_red.gd"
 ## Busqueda de partidas en la red local y comprobacion de version. Este proceso busca y se
 ## une; el anfitrion es otro proceso sin ventana. Cada caso usa puertos al azar y solo mira
 ## su propia partida, porque puede haber otras en la red.
 
 const BusquedaLocal = preload("res://red/busqueda_local.gd")
-const ARRANQUE: float = 15.0
 const TAMANO: int = BusquedaLocal.TAMANO
 
-var _pids: Array[int] = []
-var _registros: PackedStringArray = []
-var _puerto: int = 0
-var _puerto_busqueda: int = 0
-var _red: Node
 var _lista: Array[Dictionary] = []
 var _emisiones: int = 0
-var _fallida: String = ""
-var _iniciadas: int = 0
 
 func _init() -> void:
 	limite_segundos = 40.0
 
 func antes() -> void:
-	_red = arbol.root.get_node("Red")
-	_puerto = _elegir_puerto()
-	_puerto_busqueda = _elegir_puerto()
-	_red.puerto_busqueda = _puerto_busqueda
+	super()
 	_red.partidas_encontradas.connect(_al_encontrar)
-	_red.conexion_fallida.connect(_al_fallar)
-	_red.partida_iniciada.connect(_al_iniciar)
 
 func despues() -> void:
-	_red.detener_busqueda()
-	_red.salir()
 	_red.partidas_encontradas.disconnect(_al_encontrar)
-	_red.conexion_fallida.disconnect(_al_fallar)
-	_red.partida_iniciada.disconnect(_al_iniciar)
-	_red.puerto_busqueda = Valores.PUERTO_BUSQUEDA
-	_red.version_juego = Valores.VERSION_JUEGO
-	for pid: int in _pids:
-		if OS.is_process_running(pid):
-			OS.kill(pid)
-	for registro: String in _registros:
-		if not comprobar(FileAccess.file_exists(registro), "falta el registro " + registro):
-			continue
-		for linea: String in FileAccess.get_file_as_string(registro).split("\n"):
-			if linea.contains("ERROR:"):
-				fallos.append("%s: %s" % [registro.get_file(), linea])
-		if fallos.is_empty():
-			DirAccess.remove_absolute(registro)
+	super()
 
 func _al_encontrar(partidas: Array[Dictionary]) -> void:
 	_lista = partidas
 	_emisiones += 1
-
-func _al_fallar(motivo: String) -> void:
-	_fallida = motivo
-
-func _al_iniciar() -> void:
-	_iniciadas += 1
-
-func _elegir_puerto() -> int:
-	var sonda: PacketPeerUDP = PacketPeerUDP.new()
-	for intento: int in 50:
-		var candidato: int = randi_range(25000, 45000)
-		if candidato != _puerto and sonda.bind(candidato, "0.0.0.0") == OK:
-			sonda.close()
-			return candidato
-	comprobar(false, "no hay puertos libres")
-	return 0
-
-func _lanzar(argumentos_red: Array[String]) -> int:
-	var registro: String = ProjectSettings.globalize_path("user://pruebas_temporal/busqueda_%d_%d.log" % [
-		OS.get_process_id(), Time.get_ticks_usec()])
-	DirAccess.make_dir_recursive_absolute(registro.get_base_dir())
-	var argumentos: PackedStringArray = ["--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"--log-file", registro, "res://pruebas/red/instancia_busqueda.tscn", "--",
-		"--puerto=%d" % _puerto, "--puerto-busqueda=%d" % _puerto_busqueda]
-	argumentos.append_array(argumentos_red)
-	var pid: int = OS.create_process(OS.get_executable_path(), argumentos)
-	if comprobar(pid > 0, "no se pudo iniciar la instancia"):
-		_pids.append(pid)
-		_registros.append(registro)
-	return pid
 
 ## Las entradas de la lista que son de este caso.
 func _mias() -> Array[Dictionary]:
@@ -233,6 +174,11 @@ func prueba_buscador_ignora_basura() -> void:
 	igual(_lista.size(), 0, "partidas aceptadas a partir de basura")
 	falso.put_packet(buena)
 	comprobar(await esperar_hasta(_hay_con.bind(2), 2.0), "la respuesta correcta si se acepta: %s" % [_lista])
+	igual(_mias()[0]["en_curso"], false, "byte a cero, como el de una copia anterior: admite entradas")
+	buena.encode_u8(20, 1)
+	falso.put_packet(buena)
+	comprobar(await esperar_hasta(func() -> bool: return _mias().size() == 1 and _mias()[0]["en_curso"], 2.0),
+		"se ve que la partida ya ha empezado: %s" % [_lista])
 	falso.close()
 	intruso.close()
 

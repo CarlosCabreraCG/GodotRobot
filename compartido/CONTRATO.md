@@ -126,6 +126,8 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 ## Red en la F2.1
 
 - `func permitir_entradas(permitir: bool) -> void`, solo anfitrión. Si no se permite, quien intenta entrar recibe por `conexion_fallida` el motivo "La partida ya ha empezado".
+- Al cerrarse la entrada, quien aún estaba cargando sale con ese mismo motivo; `jugador_listo` no se emite con la entrada cerrada.
+- Un jugador listo que pasa 6 s sin responder se da por perdido: nadie bloquea el juego tanto tiempo.
 - Cada partida de `partidas_encontradas` lleva además `en_curso: bool`.
 
 ## Modelos (agente arte-3d)
