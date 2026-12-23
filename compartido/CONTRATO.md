@@ -21,7 +21,7 @@ La base de `red/red.gd` define métodos y señales. Se conservan todas las firma
 - Quien envía estados respeta `Valores.ENVIOS_POR_SEGUNDO`. La interpolación es de `Jugador` y `Robot`.
 - Nadie recibe eventos ni estados de partida antes de haber llamado a `avisar_listo()`.
 - `jugador_listo` y `jugador_salio` solo se emiten en el anfitrión; `Partida` difunde el alta o la baja a los clientes. El nuevo puede recibir su alta antes que la `instantanea` y debe tolerarlo.
-- Argumentos tras `--`: `--anfitrion`, `--unirse=IP`, `--puerto=N`, `--latencia=MS` (retardo de ida simulado en todo mensaje de juego). Se procesan cuando la escena principal ya está lista.
+- Argumentos tras `--`: `--anfitrion`, `--unirse=IP`, `--puerto=N`, `--puerto-busqueda=N`, `--latencia=MS` (retardo de ida simulado en todo mensaje de juego). Se procesan cuando la escena principal ya está lista.
 
 ### Partidas en la red local
 

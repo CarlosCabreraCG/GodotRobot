@@ -15,17 +15,23 @@ signal solicitud_recibida(id: int, accion: Tipos.Accion)
 signal evento_recibido(nombre: StringName, datos: Dictionary)
 signal estado_jugador_recibido(id: int, estado: Dictionary)
 signal estado_robot_recibido(estado: Dictionary)
+## Lista completa de partidas de la red local, cada vez que cambia.
+signal partidas_encontradas(partidas: Array[Dictionary])
 
 ## DESCONECTADO dura un instante: el cliente que pierde la partida conserva su
 ## papel mientras Partida cambia de escena, y luego pasa a LOCAL.
 enum _Modo { LOCAL, ANFITRION, CONECTANDO, CLIENTE, DESCONECTADO }
 
 const Transporte := preload("res://red/transporte_enet.gd")
+const BusquedaLocal := preload("res://red/busqueda_local.gd")
 const ID_ANFITRION: int = 1
 const LIMITE_CONEXION_MS: int = 8000
 const FOTOGRAMAS_DESCONECTADO: int = 2
 ## Tiempo para que llegue el aviso de rechazo antes de cortar.
 const ESPERA_RECHAZO: float = 1.0
+## Saludo previo a cualquier llamada remota: estas letras y la version en u32. No lo
+## cambies: es lo que permite a copias de versiones distintas entenderse.
+const SALUDO: String = "GRV:"
 const CANAL_JUGADORES: int = 1
 const CANAL_ROBOT: int = 2
 
@@ -34,6 +40,12 @@ var ultimo_motivo: String = ""
 ## Retardo simulado de ida, en milisegundos, de lo que envia esta instancia.
 var latencia_ms: int = 0
 
+## Solo los cambian las pruebas.
+var puerto_busqueda: int = Valores.PUERTO_BUSQUEDA
+var version_juego: int = Valores.VERSION_JUEGO
+
+var _busqueda := BusquedaLocal.new()
+var _partidas: Array[Dictionary] = []
 var _modo: _Modo = _Modo.LOCAL
 var _transporte := Transporte.new()
 var _id: int = ID_ANFITRION
@@ -55,7 +67,10 @@ var _cola: Array[Array] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	(multiplayer as SceneMultiplayer).server_relay = false
+	var api := multiplayer as SceneMultiplayer
+	api.server_relay = false
+	api.auth_callback = _al_recibir_saludo
+	api.peer_authenticating.connect(_saludar)
 	multiplayer.peer_connected.connect(_al_conectarse)
 	multiplayer.peer_disconnected.connect(_al_desconectarse)
 	multiplayer.connection_failed.connect(_fallar_conexion)
@@ -64,12 +79,17 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_cerrar()
+	detener_busqueda()
 
 func _process(_delta: float) -> void:
 	var ahora := Time.get_ticks_msec()
 	while not _cola.is_empty() and _cola[0][0] <= ahora:
 		var mensaje: Array = _cola.pop_front()
 		_enviar_ya(mensaje[1], mensaje[2], mensaje[3])
+	if _modo == _Modo.ANFITRION:
+		_busqueda.atender_preguntas(_aceptados.size() + 1, Valores.MAXIMO_JUGADORES)
+	elif _busqueda.esta_buscando():
+		_publicar_partidas(_busqueda.actualizar())
 	if _modo == _Modo.CONECTANDO and ahora - _inicio_conexion >= LIMITE_CONEXION_MS:
 		_fallar_conexion()
 	elif _modo == _Modo.DESCONECTADO \
@@ -93,6 +113,8 @@ func crear_partida(puerto: int = Valores.PUERTO) -> Error:
 		conexion_fallida.emit(_transporte.motivo_error)
 		return ERR_CANT_CREATE
 	_iniciar_sesion(_Modo.ANFITRION, par)
+	if _busqueda.anunciar(puerto_busqueda, puerto, version_juego) != OK:
+		push_warning("Red: puerto de busqueda %d ocupado; solo se podra entrar por IP." % puerto_busqueda)
 	partida_iniciada.emit()
 	return OK
 
@@ -111,6 +133,24 @@ func unirse(direccion: String, puerto: int = Valores.PUERTO) -> Error:
 ## Tambien cancela un intento de conexion.
 func salir() -> void:
 	_terminar("")
+
+## Pregunta cada segundo hasta detener_busqueda(), crear_partida() o unirse().
+func buscar_partidas() -> Error:
+	if _hay_sesion():
+		return ERR_ALREADY_IN_USE
+	if _busqueda.esta_buscando():
+		return OK
+	var error := _busqueda.buscar(puerto_busqueda, version_juego)
+	# Retira de la pantalla lo que quedara de una busqueda anterior.
+	_publicar_partidas([])
+	return error
+
+## No emite nada: la ultima lista queda como estaba.
+func detener_busqueda() -> void:
+	_busqueda.dejar_de_buscar()
+
+func direcciones_locales() -> PackedStringArray:
+	return BusquedaLocal.direcciones_locales()
 
 func avisar_listo() -> void:
 	match _modo:
@@ -229,6 +269,31 @@ func _rpc_estado_robot(secuencia: int, estado: Dictionary) -> void:
 
 # --- Conexiones ---
 
+## Los dos extremos se saludan a la vez. Si las versiones difieren nadie completa la
+## conexion: el cliente explica el motivo y se va, o el anfitrion lo corta a los 3 s.
+func _saludar(id: int) -> void:
+	var saludo := SALUDO.to_ascii_buffer()
+	saludo.resize(8)
+	saludo.encode_u32(4, version_juego)
+	(multiplayer as SceneMultiplayer).send_auth(id, saludo)
+
+func _al_recibir_saludo(id: int, datos: PackedByteArray) -> void:
+	if datos.size() != 8 or datos.slice(0, 4) != SALUDO.to_ascii_buffer():
+		return
+	var version := datos.decode_u32(4)
+	if version == version_juego:
+		(multiplayer as SceneMultiplayer).complete_auth(id)
+	elif _modo == _Modo.CONECTANDO:
+		var consejo := "Actualiza tu copia del juego." if version > version_juego \
+			else "El anfitrión debe actualizar la suya."
+		_fallar_conexion.call_deferred("No se puede entrar: tu versión del juego (%d) no es la del anfitrión (%d). %s" % [
+			version_juego, version, consejo])
+
+func _publicar_partidas(partidas: Array[Dictionary]) -> void:
+	if partidas != _partidas:
+		_partidas = partidas
+		partidas_encontradas.emit(partidas.duplicate(true))
+
 func _al_conectarse(id: int) -> void:
 	_transporte.preparar_conexion(multiplayer.multiplayer_peer, id)
 	if _modo != _Modo.ANFITRION:
@@ -270,6 +335,7 @@ func _hay_sesion() -> bool:
 
 func _iniciar_sesion(modo: _Modo, par: MultiplayerPeer) -> void:
 	_cerrar()
+	detener_busqueda()
 	ultimo_motivo = ""
 	multiplayer.multiplayer_peer = par
 	_modo = modo
@@ -291,6 +357,7 @@ func _terminar(motivo: String) -> void:
 	_saliendo = false
 
 func _cerrar() -> void:
+	_busqueda.dejar_de_anunciar()
 	var par := multiplayer.multiplayer_peer
 	if _hay_sesion() and par != null:
 		# Se retira antes de cerrarlo para no recibir sus avisos de desconexion.
@@ -366,6 +433,11 @@ func _procesar_argumentos() -> void:
 			"--puerto":
 				# Un valor no numerico da 0, que el transporte rechaza con un mensaje.
 				puerto = valor.to_int() if valor.is_valid_int() else 0
+			"--puerto-busqueda":
+				if valor.is_valid_int() and valor.to_int() in range(1, 65536):
+					puerto_busqueda = valor.to_int()
+				else:
+					push_error("Red: --puerto-busqueda=N necesita un numero entre 1 y 65535.")
 			"--latencia":
 				if valor.is_valid_int() and valor.to_int() >= 0:
 					latencia_ms = valor.to_int()
