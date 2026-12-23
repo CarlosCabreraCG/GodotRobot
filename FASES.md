@@ -9,7 +9,8 @@ Una fase no empieza hasta cumplir los criterios de la anterior. El orquestador a
 | F1.1 Red local y controles | Pendiente de probar en dos PC |
 | F1.2 Estilo 3D | Pendiente del visto bueno del usuario en el juego |
 | F1.3 Estilo de la interfaz | Pendiente del visto bueno del usuario |
-| F2 Partida completa | Pendiente |
+| F2.1 La ronda | En curso |
+| F2.2 Movimiento, pactos y obstáculos | Pendiente |
 | F3 Bots y fábrica | Pendiente |
 | F4 Arte, sonido y personalidad | Pendiente |
 | F5 Steam y pruebas externas | Pendiente |
@@ -56,11 +57,20 @@ Empieza al aceptar la interfaz de la F1.1.
 **Se cumple si** se lee bien en 1280x720 y 1920x1080 y al usuario le gusta el resultado.
 
 ## F2. Partida completa
-- **Jugabilidad**: parkour completo, escaneo, bóveda, salidas, pactos, puntos, rondas y emergencia.
-- **Red**: 4 jugadores, sala de espera y desconexiones.
-- **Niveles**: 8 salidas, puerta, cinta y vapor en el mapa gris.
-- **Interfaz**: menús, sala, marcador, pactos y salidas.
-- **Pruebas**: puntuación, reparto de salidas y partida de 4 instancias.
+Se hace en dos partes; tras cada una hay un zip para jugar.
+
+### F2.1 La ronda
+- **Jugabilidad**: sala con juego libre, bóveda, salidas, puntos, rondas, emergencia y final.
+- **Red**: 4 jugadores, admisión solo en la sala y desconexiones.
+- **Niveles**: bóveda con dos palancas y 8 salidas en el mapa actual.
+- **Interfaz**: sala, tiempo, salidas, resultados y clasificación.
+- **Pruebas**: reglas de la ronda, puntuación, reparto de salidas y partida de 4 instancias.
+
+### F2.2 Movimiento, pactos y obstáculos
+- **Jugabilidad**: carrerilla, deslizarse, trepar, salto de pared, escaneo y pactos.
+- **Niveles**: puerta, cinta y vapor.
+- **Interfaz**: pactos, escaneo y teclas nuevas.
+- **Pruebas**: pactos, parkour cargando y obstáculos con 4 instancias.
 
 **Se cumple si** 4 instancias terminan 3 rondas seguidas sin errores y el usuario valida una partida real.
 

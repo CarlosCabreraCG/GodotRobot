@@ -1,4 +1,4 @@
-# Contrato entre sistemas (F1 a F1.3)
+# Contrato entre sistemas (hasta F2.1)
 
 Solo lo cambia el orquestador. Las firmas son obligatorias; el interior es libre.
 
@@ -108,6 +108,26 @@ La tabla contiene las teclas iniciales. El jugador puede cambiarlas, así que ni
 
 Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado es inmediato. Un golpe recibido o alejarse cancela ese tiempo.
 
+## Ronda (F2.1)
+
+- `partida/ronda.gd`, `class_name Ronda extends RefCounted`: reglas sin nodos ni red, solo en el anfitrión, como `MaquinaRobot`. `Partida` le da el tiempo y los hechos, y difunde los cambios como eventos.
+- Fases: `SALA` → `PREPARACION` (3 s, jugadores quietos en su aparición) → `INFILTRACION` (bóveda cerrada) → `PERSECUCION` → `EMERGENCIA` (minuto 8, contado desde el fin de `PREPARACION`) → `RESULTADO` (8 s) → otra `PREPARACION`, o `FINAL` tras la última ronda.
+- `SALA` es el juego libre de la F1: bóveda abierta, robot en ESPERA, sin salidas ni puntos. `Red.permitir_entradas(true)` solo en `SALA`.
+- `Partida` expone, solo para el anfitrión: `empezar_partida() -> bool` (desde `SALA`, con `Valores.JUGADORES_MINIMOS`) y `volver_a_sala() -> void` (desde `FINAL`). El HUD los usa mediante el grupo `partida`; es la única dependencia permitida.
+- Reparto: al empezar cada ronda, 2 salidas al azar por jugador, sin repetir. La aparición también cambia. En `EMERGENCIA`, todas las activas valen para cualquiera.
+- Escape: quien lo posee está dentro de una salida que le vale, y carga al robot o este le sigue a menos de 4 m. Si deja de cumplirse, `escape_cancelado` y la cuenta vuelve a empezar.
+- Si a los 10 min hay una cuenta de escape en marcha, se deja terminar o cancelarse antes de forzar el final.
+- Si alguien se va, se conservan los puntos de los demás y sus salidas dejan de estar activas. Con un solo jugador, vuelta a `SALA`.
+- `instantanea` incluye fase, tiempo, salidas y puntos.
+- Fuera de `SALA`, `PERSECUCION` y `EMERGENCIA`, `Partida` rechaza las acciones sobre el robot. El golpe vale también en `INFILTRACION` y hace soltar la palanca.
+- Nombres de jugador en pantalla según su índice: Estrella, Rayo, Trébol y Corona, con su color.
+- Tecla nueva: acción `usar` (R), mantener pulsada ante una palanca.
+
+## Red en la F2.1
+
+- `func permitir_entradas(permitir: bool) -> void`, solo anfitrión. Si no se permite, quien intenta entrar recibe por `conexion_fallida` el motivo "La partida ya ha empezado".
+- Cada partida de `partidas_encontradas` lleva además `en_curso: bool`.
+
 ## Modelos (agente arte-3d)
 
 - `arte/modelos/*.glb`, generados por scripts de `arte/blender/`. En metros, origen en los pies, frente hacia -Z en Godot.
@@ -129,6 +149,15 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - Suelo y muros en la capa 1; superficies trepables, además, en la 4.
 - Un `Area3D` en el grupo `fuera_del_mapa` cubre las caídas. `Partida` devuelve lo caído a una aparición; el robot vuelve en Espera.
 - Luz y entorno incluidos.
+
+### Bóveda y salidas (F2.1)
+
+- `mapas/boveda.tscn`, `class_name Boveda extends Node3D`, grupo `boveda`, alrededor de `aparicion_robot`. `func fijar_abierta(abierta: bool) -> void`, `func palancas() -> Array[Node3D]` (dos, en el orden de `palancas_cambio`), `func fijar_palanca(cual: int, en_uso: bool) -> void`.
+  - Cerrada, nada entra ni sale. Abierta, no deja ningún obstáculo: la navegación y las colisiones son las de antes. Empieza abierta.
+  - Palancas a la vista una de otra y a más de 8 m, para que nadie use las dos.
+- `mapas/salida.tscn`, `class_name Salida extends Node3D`, grupo `salida`, ocho en la periferia con `numero` de 1 a 8. `func contiene(posicion: Vector3) -> bool`, `func fijar(activa: bool, indice_dueno: int, para_todos: bool) -> void` (el índice decide color y símbolo), `func fijar_escape(en_marcha: bool, duracion: float) -> void`.
+  - La zona es un suelo marcado de al menos 3 x 3 m. Inactiva, se ve cerrada y apagada.
+- Son solo aspecto y geometría: las reglas las decide `Partida`. El estado se aplica en todas las instancias.
 
 ## Interfaz
 

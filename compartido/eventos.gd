@@ -14,4 +14,21 @@ signal apagado_terminado(completado: bool)
 signal camara_cambiada(primera_persona: bool)
 ## Alguna tecla cambio: hay que volver a pedir los textos a Controles.
 signal controles_cambiados
+## --- Ronda (F2.1). Se emiten en todas las instancias. ---
+## Cada elemento: {"id": int, "indice": int 0-3, "es_anfitrion": bool}. Al cambiar quien esta.
+signal jugadores_cambio(jugadores: Array[Dictionary])
+## "ronda" va de 1 a Valores.RONDAS; 0 en SALA.
+signal fase_cambio(fase: Tipos.FaseRonda, ronda: int)
+## Segundos desde que se abrio la ronda; una vez por segundo entero.
+signal tiempo_cambio(transcurrido: int)
+## Id de quien sostiene cada palanca, o Tipos.NADIE.
+signal palancas_cambio(ocupantes: Array[int])
+## Solo las activas: {"numero": int 1-8, "dueno_id": int, "para_todos": bool, "posicion": Vector3}.
+signal salidas_cambio(salidas: Array[Dictionary])
+signal escape_iniciado(jugador_id: int, numero: int, duracion: float)
+signal escape_cancelado
+## "ganados" y "totales": id -> puntos. "protagonista_id" es quien escapo o tenia al robot, o NADIE.
+signal ronda_terminada(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dictionary, totales: Dictionary)
+## Ids de mayor a menor puntuacion y totales. Los empates comparten puesto.
+signal partida_acabada(orden: Array[int], totales: Dictionary)
 @warning_ignore_restore("unused_signal")

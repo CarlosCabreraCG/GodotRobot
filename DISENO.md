@@ -14,7 +14,7 @@ Los números marcados con **(A)** son iniciales y se ajustan jugando.
 ## 2. Una ronda
 
 1. **Infiltración**: cada jugador entra por un punto distinto y llega a la bóveda.
-2. **Robo cooperativo**: abrir la bóveda exige a dos jugadores a la vez, uno en cada palanca. Al abrirse, el robot es de quien lo reclame primero.
+2. **Robo cooperativo**: abrir la bóveda exige a dos jugadores a la vez, uno en cada palanca, durante 1,5 s (A). Al abrirse, el robot es de quien lo reclame primero. Si solo queda un jugador, basta una palanca.
 3. **Persecución**: el poseedor va hacia una de sus dos salidas; los demás intentan quitárselo.
 4. **Escape**: el poseedor inicia la apertura de su salida y resiste la cuenta atrás.
 5. **Puntos** y siguiente ronda.
@@ -103,11 +103,14 @@ El cómplice gana más si traiciona a tiempo, y el poseedor gana más si se libr
 
 - Primera versión: 8 puntos fijos. Se activan 2 por jugador y se reparten al azar en cada ronda. Ampliación futura: 16.
 - Todos ven las salidas activas y a quién pertenecen.
-- Solo las inicia el poseedor, en una salida suya y con el robot cargado o siguiéndolo a menos de 4 m (A).
+- La cuenta empieza sola al cumplirse las condiciones. Solo vale para el poseedor, en una salida suya y con el robot cargado o siguiéndolo a menos de 4 m (A).
 - **Cuenta atrás de 5 s** con alarma para todos. Se reinicia si pierde al robot o abandona la zona.
 
 ## 7. Modos
 
+- **Sala**: mientras se espera, juego libre en el mapa, sin puntos. El anfitrión empieza la partida; después no entra nadie nuevo.
+- Si un jugador se va, la partida sigue con los demás. Si queda uno solo, se vuelve a la sala.
+- Gana quien suma más puntos; puede haber empate.
 - **Online, 2-4 jugadores**: el anfitrión puede rellenar con bots.
 - **Un jugador**: con bots, y las mismas reglas.
 - Voz por proximidad en una fase posterior; antes, mensajes rápidos.

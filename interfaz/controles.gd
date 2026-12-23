@@ -14,6 +14,7 @@ const NOMBRES: Dictionary[StringName, String] = {
 	&"izquierda": "Izquierda",
 	&"derecha": "Derecha",
 	&"saltar": "Saltar",
+	&"usar": "Usar palanca",
 	&"golpear": "Golpear",
 	&"robot": "Reclamar o apagar",
 	&"cargar": "Cargar o soltar",
@@ -22,7 +23,7 @@ const NOMBRES: Dictionary[StringName, String] = {
 	&"pausa": "Liberar el ratón",
 }
 
-const _MANTENIDAS: Array[StringName] = [&"adelante", &"atras", &"izquierda", &"derecha", &"saltar"]
+const _MANTENIDAS: Array[StringName] = [&"adelante", &"atras", &"izquierda", &"derecha", &"saltar", &"usar"]
 const _MOVIMIENTO: Array[StringName] = [&"adelante", &"izquierda", &"atras", &"derecha"]
 ## Libera siempre el raton, aunque "pausa" tenga otra tecla. Ninguna otra accion puede usarla.
 const _ESCAPE: String = "tecla:%d" % KEY_ESCAPE

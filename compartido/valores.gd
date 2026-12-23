@@ -32,11 +32,25 @@ const RECARGA_GOLPE: float = 1.5
 const DURACION_ATURDIMIENTO: float = 0.6
 const EMPUJE_GOLPE: float = 7.0
 
+# Ronda
+const RONDAS: int = 3
+const JUGADORES_MINIMOS: int = 2
+const DURACION_PREPARACION: float = 3.0
+const DURACION_PALANCAS: float = 1.5
+const TIEMPO_EMERGENCIA: float = 480.0
+const TIEMPO_FINAL_FORZADO: float = 600.0
+const DURACION_RESULTADO: float = 8.0
+const SALIDAS_POR_JUGADOR: int = 2
+const DURACION_ESCAPE: float = 5.0
+const DISTANCIA_ESCAPE_SIGUIENDO: float = 4.0
+const PUNTOS_ESCAPE: int = 4
+const PUNTOS_FINAL_FORZADO: int = 1
+
 # Red
 const PUERTO: int = 24567
 const PUERTO_BUSQUEDA: int = 24568
 ## Se sube con cada cambio de reglas o mensajes que impida jugar entre copias distintas.
-const VERSION_JUEGO: int = 2
+const VERSION_JUEGO: int = 3
 const MAXIMO_JUGADORES: int = 4
 const ENVIOS_POR_SEGUNDO: float = 20.0
 
