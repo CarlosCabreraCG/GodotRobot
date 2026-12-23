@@ -6,7 +6,7 @@ Juego de fiesta 3D online en Godot 4.7 (GDScript). Lee `DISENO.md` (reglas), `AD
 
 | Agente | Carpetas propias |
 |---|---|
-| Orquestador (sesión principal) | `compartido/`, `project.godot`, `*.md`, `.claude/` |
+| Orquestador (sesión principal) | `compartido/`, `herramientas/`, `project.godot`, `*.md`, `.claude/` |
 | `jugabilidad` | `jugador/`, `robot/`, `partida/` |
 | `red` | `red/` |
 | `niveles` | `mapas/` |
@@ -32,6 +32,11 @@ El ejecutable de consola está en la carpeta superior:
 
     ../Godot_v4.7.1-stable_win64_console.exe --headless --path . --quit-after 60
 
+- **Nunca abras ventanas de Godot en la pantalla del usuario.** Usa siempre `--headless`. Si necesitas render real (capturas, rendimiento):
+
+      powershell -ExecutionPolicy Bypass -File herramientas/godot_oculto.ps1 -Limite 60 -Argumentos "--script res://ruta/captura.gd"
+
+  Muestra la salida al terminar, devuelve el código de Godot y cierra el proceso si supera el límite.
 - Tras clonar o añadir un `class_name`, ejecuta antes `--headless --path . --import`. Si otro agente importa a la vez y falla, espera y reintenta.
 - Al trabajar en paralelo puede haber errores de carpetas ajenas a medio escribir: no los arregles, distínguelos de los tuyos.
 - El usuario suele tener el editor abierto: no lo cierres. Avisa en la entrega de las escenas modificadas para que las recargue.
