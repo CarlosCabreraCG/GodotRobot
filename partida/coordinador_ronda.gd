@@ -68,17 +68,23 @@ func permite_golpe() -> bool:
 	return _reglas.permite_golpe()
 
 
-## La palanca mas cercana, si esta a su alcance.
 func usar_palanca(jugador: Jugador) -> void:
+	_reglas.usar_palanca(jugador.id_jugador, _palanca_libre(jugador, _reglas.ocupantes))
+
+
+## La libre mas cercana a su alcance, o -1.
+func _palanca_libre(jugador: Jugador, ocupantes: Array[int]) -> int:
 	var cual: int = -1
 	var mejor: float = INF
 	var palancas: Array = _palancas()
-	for i: int in palancas.size():
+	for i: int in mini(palancas.size(), ocupantes.size()):
+		if ocupantes[i] != Tipos.NADIE:
+			continue
 		var distancia: float = jugador.posicion_confirmada().distance_to(palancas[i].global_position)
 		if distancia < mejor and _alcanza(jugador, palancas[i]):
 			mejor = distancia
 			cual = i
-	_reglas.usar_palanca(jugador.id_jugador, cual)
+	return cual
 
 
 func soltar_palanca(id: int) -> void:
@@ -89,7 +95,8 @@ func avanzar(delta: float) -> void:
 	var palancas: Array = _palancas()
 	for i: int in mini(palancas.size(), Ronda.PALANCAS):
 		var jugador: Jugador = partida.jugadores.get(_reglas.ocupantes[i])
-		if jugador != null and (jugador.aturdido or not _alcanza(jugador, palancas[i])):
+		if jugador != null and (jugador.aturdido or not Red.responde(jugador.id_jugador)
+				or not _alcanza(jugador, palancas[i])):
 			_reglas.soltar_palanca(jugador.id_jugador)
 	var robot: Robot = partida.robot
 	var poseedor: Jugador = partida.jugadores.get(robot.poseedor_id)
@@ -97,9 +104,14 @@ func avanzar(delta: float) -> void:
 		_reglas.avanzar(delta)
 		return
 	var pies: Vector3 = poseedor.posicion_confirmada()
-	var con_el: bool = (robot.estado == Tipos.EstadoRobot.CARGADO
-			or robot.global_position.distance_to(pies) < Valores.DISTANCIA_ESCAPE_SIGUIENDO)
-	_reglas.avanzar(delta, poseedor.id_jugador, _salida_en(poseedor.id_jugador, pies), con_el)
+	# Una vez iniciada se tolera algo mas, para que no parpadee en el limite.
+	var limite: float = (Valores.DISTANCIA_CANCELAR_ESCAPE if _reglas.escape_id == poseedor.id_jugador
+			else Valores.DISTANCIA_ESCAPE_SIGUIENDO)
+	# Aturdido no escapa: un golpe reinicia la cuenta aunque conserve al robot.
+	var con_el: bool = not poseedor.aturdido and (robot.estado == Tipos.EstadoRobot.CARGADO
+			or robot.global_position.distance_to(pies) < limite)
+	_reglas.avanzar(delta, poseedor.id_jugador, _salida_en(poseedor.id_jugador, pies), con_el,
+			Red.responde(poseedor.id_jugador))
 
 
 func instantanea() -> Dictionary:
@@ -140,6 +152,12 @@ func _salida_en(id: int, posicion: Vector3) -> int:
 
 
 # --- Todas las instancias ---
+
+## Segun lo que sabe esta instancia, tiene una palanca libre a su alcance y no sostiene ninguna.
+func puede_usar_palanca(jugador: Jugador) -> bool:
+	return (fase == Fase.INFILTRACION and not jugador.aturdido
+			and not _ocupantes.has(jugador.id_jugador) and _palanca_libre(jugador, _ocupantes) >= 0)
+
 
 ## Devuelve false si el evento no es de la ronda.
 func recibir(nombre: StringName, datos: Dictionary) -> bool:
@@ -239,6 +257,8 @@ func _aplicar_salidas(activas: Array) -> Array[Dictionary]:
 
 
 func _aplicar_escape(datos: Dictionary) -> void:
+	# Si se reanuda tras una pausa, la salida vuelve a contar desde lo que queda.
+	_parar_escapes()
 	for salida: Node in _salidas_del_mapa():
 		if salida.numero == datos["numero"]:
 			salida.fijar_escape(true, datos["duracion"])

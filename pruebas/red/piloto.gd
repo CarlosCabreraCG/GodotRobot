@@ -20,7 +20,7 @@ var _momentos: PackedFloat64Array = []
 var _reloj: float = 0.0
 ## Lo ultimo anunciado de la ronda.
 var _ronda: Dictionary = {"fase": -1, "numero": -1, "tiempo": 0, "ocupantes": [], "salidas": [],
-	"escape": [], "puntos": {}}
+	"escape": [], "ultimo_escape": Tipos.NADIE, "puntos": {}}
 ## Recorrido pendiente del jugador local, a su velocidad.
 var _camino: PackedVector3Array = []
 ## Aparte de la posicion del jugador, que la gravedad corrige en cada paso.
@@ -64,6 +64,8 @@ func _escuchar_ronda() -> void:
 		_ronda["fase"] = fase
 		_ronda["numero"] = numero
 		_ronda["escape"] = []
+		if fase == Tipos.FaseRonda.PREPARACION:
+			_ronda["ultimo_escape"] = Tipos.NADIE
 		_anotar(["fase", fase, numero]))
 	Eventos.tiempo_cambio.connect(func(segundos: int) -> void:
 		_ronda["tiempo"] = segundos
@@ -76,6 +78,7 @@ func _escuchar_ronda() -> void:
 		_anotar(["salidas", salidas]))
 	Eventos.escape_iniciado.connect(func(id: int, numero: int, duracion: float) -> void:
 		_ronda["escape"] = [id, numero]
+		_ronda["ultimo_escape"] = id
 		_anotar(["escape", id, numero, duracion]))
 	Eventos.escape_cancelado.connect(func() -> void:
 		_ronda["escape"] = []

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ejecuta toda la bateria repartida en procesos simultaneos.
-# Uso: bash herramientas/probar.sh [PROCESOS]   (6 si no se indica)
+# Uso: bash herramientas/probar.sh [PROCESOS]   (10 si no se indica)
 # Los archivos de pruebas/red se reparten caso a caso; los demas, por archivo.
 # Falla si algun caso falla o si alguno se queda sin ejecutar.
 cd "$(dirname "$0")/.." || exit 1
@@ -16,7 +16,9 @@ for archivo in "${archivos[@]}"; do
     red/*) for metodo in $metodos; do echo "$archivo::$metodo"; done ;;
     *) echo "$archivo" ;;
   esac
-done > "$SALIDA/tareas"
+done > "$SALIDA/todas"
+# Primero las partidas completas, que son las mas largas.
+{ grep -E 'completa|dificil|arreglos' "$SALIDA/todas"; grep -vE 'completa|dificil|arreglos' "$SALIDA/todas"; } > "$SALIDA/tareas"
 
 una() {
   local registro; registro="$SALIDA/$(echo "$1" | tr '/:' '__').log"
@@ -24,7 +26,7 @@ una() {
     || echo "$1" >> "$SALIDA/fallidas"
 }
 export -f una
-xargs -P "${1:-6}" -I{} bash -c 'una "$1"' _ {} < "$SALIDA/tareas"
+xargs -P "${1:-10}" -I{} bash -c 'una "$1"' _ {} < "$SALIDA/tareas"
 
 cat "$SALIDA"/*.log | tr -d '\r' | grep -oE '^ok +[^ ]+' | awk '{print $2}' | sort -u > "$SALIDA/correctos"
 faltan=$(sort -u "$SALIDA/esperados" | comm -23 - "$SALIDA/correctos")

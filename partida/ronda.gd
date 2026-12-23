@@ -9,6 +9,7 @@ signal fase_cambiada(fase: Tipos.FaseRonda, ronda: int)
 signal tiempo_cambiado(transcurrido: int)
 signal palancas_cambiadas
 signal salidas_cambiadas
+## Tambien al reanudarse tras una pausa, con lo que quedaba.
 signal escape_iniciado(jugador_id: int, numero: int, duracion: float)
 signal escape_cancelado
 signal ronda_terminada(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dictionary, totales: Dictionary)
@@ -53,6 +54,8 @@ var _numeros: Array[int] = []
 var _restante: float = 0.0
 var _tiempo_palancas: float = 0.0
 var _segundo: int = -1
+## La cuenta de escape esta detenida porque quien escapa no responde.
+var _en_pausa: bool = false
 
 
 ## "numeros" son las salidas que tiene el mapa.
@@ -123,17 +126,19 @@ func salida_vale(id: int, numero: int) -> bool:
 
 
 ## Hechos de este paso: quien posee al robot, la salida en la que esta (o SIN_SALIDA)
-## y si lo lleva en brazos o le sigue de cerca.
+## y si lo lleva en brazos o le sigue de cerca. Si no "responde", su cuenta de escape se
+## detiene donde estaba y no empieza ninguna.
 func avanzar(delta: float, poseedor: int = Tipos.NADIE, numero: int = SIN_SALIDA,
-		robot_con_el: bool = false) -> void:
+		robot_con_el: bool = false, responde: bool = true) -> void:
 	var falta: float = maxf(delta, 0.0)
 	while falta > 0.0:
 		var paso: float = minf(falta, _PASO_MAXIMO)
 		falta -= paso
-		_avanzar_paso(paso, poseedor, numero, robot_con_el)
+		_avanzar_paso(paso, poseedor, numero, robot_con_el, responde)
 
 
-func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool) -> void:
+func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool,
+		responde: bool) -> void:
 	match fase:
 		Fase.PREPARACION:
 			if _vence(paso):
@@ -150,7 +155,7 @@ func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool) 
 				_terminar(Tipos.FinRonda.FORZADO_SIN_POSEEDOR, Tipos.NADIE)
 		Fase.PERSECUCION, Fase.EMERGENCIA:
 			_correr_tiempo(paso)
-			_perseguir(paso, poseedor, numero, robot_con_el)
+			_perseguir(paso, poseedor, numero, robot_con_el, responde)
 		Fase.RESULTADO:
 			if _vence(paso):
 				if ronda < Valores.RONDAS:
@@ -159,11 +164,18 @@ func _avanzar_paso(paso: float, poseedor: int, numero: int, robot_con_el: bool) 
 					_acabar()
 
 
-func _perseguir(paso: float, poseedor: int, numero: int, robot_con_el: bool) -> void:
+func _perseguir(paso: float, poseedor: int, numero: int, robot_con_el: bool,
+		responde: bool) -> void:
 	_comprobar_emergencia()
 	var escapa: bool = poseedor != Tipos.NADIE and robot_con_el and salida_vale(poseedor, numero)
 	if escape_id != Tipos.NADIE:
 		if escapa and poseedor == escape_id and numero == escape_numero:
+			if not responde:
+				_en_pausa = true
+				return
+			if _en_pausa:
+				_en_pausa = false
+				escape_iniciado.emit(escape_id, escape_numero, escape_restante)
 			escape_restante -= paso
 			if escape_restante <= _EPSILON:
 				_terminar(Tipos.FinRonda.ESCAPE, poseedor)
@@ -173,7 +185,7 @@ func _perseguir(paso: float, poseedor: int, numero: int, robot_con_el: bool) -> 
 	if _agotado():
 		_terminar(Tipos.FinRonda.FORZADO_SIN_POSEEDOR if poseedor == Tipos.NADIE
 				else Tipos.FinRonda.FORZADO_CON_POSEEDOR, poseedor)
-	elif escapa:
+	elif escapa and responde:
 		escape_id = poseedor
 		escape_numero = numero
 		escape_restante = Valores.DURACION_ESCAPE
@@ -243,6 +255,7 @@ func _olvidar_escape() -> void:
 	escape_id = Tipos.NADIE
 	escape_numero = SIN_SALIDA
 	escape_restante = 0.0
+	_en_pausa = false
 
 
 func _cancelar_escape() -> void:

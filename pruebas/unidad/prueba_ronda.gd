@@ -179,6 +179,30 @@ func prueba_escape() -> void:
 	igual(_vistos("fin"), [["fin", Fin.ESCAPE, 1, {1: 4, 2: 0}, {1: 4, 2: 0}]], "escapa")
 	igual(_vistos("cancelado"), [], "sin cancelar")
 
+func prueba_escape_se_detiene_si_no_responde() -> void:
+	_perseguir()
+	var numero: int = _salida_de(1)
+	r.avanzar(1.0, 1, numero, true, false)
+	igual(_vistos("escape"), [], "sin respuesta no empieza")
+	r.avanzar(0.1, 1, numero, true)
+	r.avanzar(3.0, 1, numero, true)
+	var queda: float = r.escape_restante
+	r.avanzar(Valores.TIEMPO_FINAL_FORZADO, 1, numero, true, false)
+	igual([r.escape_id, r.escape_restante, _vistos("cancelado").size(), _vistos("fin").size()], [1, queda, 0, 0],
+		"detenida, sin cancelar ni forzar el final")
+	r.avanzar(0.1, 1, numero, true)
+	igual(_vistos("escape")[-1], ["escape", 1, numero, queda], "sigue con lo que quedaba")
+	igual(_vistos("escape").size(), 2, "se anuncia una vez al reanudar")
+	r.avanzar(queda - 0.1, 1, numero, true)
+	igual(_vistos("fin").map(func(d: Array) -> Array: return d.slice(1, 3)), [[Fin.ESCAPE, 1]], "escapa")
+
+func prueba_cuenta_detenida_se_cancela_al_perder_el_robot() -> void:
+	_perseguir()
+	r.avanzar(1.0, 1, _salida_de(1), true)
+	r.avanzar(1.0, 1, _salida_de(1), true, false)
+	r.avanzar(0.1, NADIE, Ronda.SIN_SALIDA, false, false)
+	igual([r.escape_id, _vistos("cancelado").size()], [NADIE, 1], "se lo quitan")
+
 func prueba_escape_exige_las_condiciones() -> void:
 	_perseguir()
 	r.avanzar(1.0, 1, _salida_de(2), true)

@@ -208,7 +208,11 @@ func _salidas_de(id: int) -> Array[int]:
 ## Carga al robot, lo lleva a una salida y ve empezar la cuenta.
 func _llevar_a_salida(instancia: Instancia, numero: int) -> bool:
 	return await _cargar(instancia) and await _colocar(instancia, "a_salida", {"numero": numero}) \
-		and await _escapa(_ids[instancia], "empieza la cuenta de " + instancia.nombre)
+		and await _empieza_a_escapar(_ids[instancia], "empieza la cuenta de " + instancia.nombre)
+
+## Vale aunque la cuenta ya haya acabado: con el reloj acelerado puede caber entre dos consultas.
+func _empieza_a_escapar(id: int, mensaje: String) -> bool:
+	return await _todas(func(vista: Dictionary) -> bool: return vista["ronda"]["ultimo_escape"] == id, mensaje)
 
 func _se_va(instancia: Instancia) -> void:
 	_dentro.erase(instancia)

@@ -13,6 +13,8 @@ const CoordinadorRonda := preload("res://partida/coordinador_ronda.gd")
 const _ALTURA_APARICION: float = 0.05
 ## Margen de alcance para clientes: el anfitrion ve su posicion con retraso.
 const _TOLERANCIA_CLIENTE: float = 0.75
+## Entre dos solicitudes de palanca con la tecla mantenida, en segundos.
+const _ENTRE_SOLICITUDES_PALANCA: float = 0.25
 ## Coseno del medio angulo del golpe (60 grados a cada lado).
 const _COSENO_GOLPE: float = 0.5
 
@@ -34,6 +36,8 @@ var _desplazamiento: int = 0
 ## Mantiene pulsada la tecla de la palanca, y como estaba el raton al pulsarla.
 var _palanca_pulsada: bool = false
 var _raton_al_pulsar: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+## Hasta que puede volver a pedir la palanca.
+var _espera_palanca: float = 0.0
 
 
 func _ready() -> void:
@@ -77,7 +81,7 @@ func volver_a_sala() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_vigilar_tecla_palanca()
+	_vigilar_tecla_palanca(delta)
 	if Red.es_anfitrion():
 		_recargas.avanzar(delta)
 		_avanzar_apagados(delta)
@@ -120,14 +124,24 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento.is_action_pressed(&"usar") and not _palanca_pulsada:
 		_palanca_pulsada = true
 		_raton_al_pulsar = Input.mouse_mode
+		_espera_palanca = _ENTRE_SOLICITUDES_PALANCA
 		Red.solicitar(Tipos.Accion.PALANCA_USAR)
 
 
 ## Se consulta en cada paso: el evento de soltar no llega si lo consume un boton, si se
-## abren las opciones o si la ventana pierde el foco.
-func _vigilar_tecla_palanca() -> void:
-	if _palanca_pulsada and (not Input.is_action_pressed(&"usar") or Input.mouse_mode != _raton_al_pulsar):
+## abren las opciones o si la ventana pierde el foco. Mientras siga pulsada y no sostenga
+## ninguna, insiste ante una libre: vale con mantenerla al llegar, tras un golpe o en espera.
+func _vigilar_tecla_palanca(delta: float) -> void:
+	if not _palanca_pulsada:
+		return
+	if not Input.is_action_pressed(&"usar") or Input.mouse_mode != _raton_al_pulsar:
 		_dejar_palanca()
+		return
+	_espera_palanca = maxf(_espera_palanca - delta, 0.0)
+	var local: Jugador = jugadores.get(Red.id_local())
+	if _espera_palanca == 0.0 and local != null and _ronda.puede_usar_palanca(local):
+		_espera_palanca = _ENTRE_SOLICITUDES_PALANCA
+		Red.solicitar(Tipos.Accion.PALANCA_USAR)
 
 
 func _dejar_palanca() -> void:

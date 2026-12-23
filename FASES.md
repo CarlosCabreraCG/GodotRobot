@@ -9,7 +9,7 @@ Una fase no empieza hasta cumplir los criterios de la anterior. El orquestador a
 | F1.1 Red local y controles | Pendiente de probar en dos PC |
 | F1.2 Estilo 3D | Pendiente del visto bueno del usuario en el juego |
 | F1.3 Estilo de la interfaz | Pendiente del visto bueno del usuario |
-| F2.1 La ronda | En curso |
+| F2.1 La ronda | Pendiente de validación del usuario |
 | F2.2 Movimiento, pactos y obstáculos | Pendiente |
 | F3 Bots y fábrica | Pendiente |
 | F4 Arte, sonido y personalidad | Pendiente |
