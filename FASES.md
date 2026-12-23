@@ -44,7 +44,7 @@ Dos jugadores en un mapa pequeño de cajas, sin bóveda ni salidas.
 - **Bots**: perseguir, huir, llamar, golpear y cargar, con dificultad ajustable; pactos sencillos.
 - **Pruebas**: medición de trayectos y partidas de solo bots para encontrar atascos.
 
-**Se cumple si** los 8 trayectos están entre 4:30 y 5:30, medidos por una persona; el robot no se atasca en las rutas marcadas, y una partida con 3 bots termina.
+**Se cumple si** los 8 trayectos están entre 2:45 y 3:15, medidos por una persona, y tienen dificultad comparable según la tabla de `niveles`; el robot no se atasca en las rutas marcadas, y una partida con 3 bots termina.
 
 ## F4. Arte, sonido y personalidad
 - **Interfaz, arte y audio**: modelos, animaciones, efectos, sonido y reacciones del robot.

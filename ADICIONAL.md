@@ -66,13 +66,14 @@ Además, la geometría de parkour: muros trepables, plataformas estrechas, pozos
 - Cada ruta tiene un punto de decisión, uno de trampa y uno de encuentro.
 - Al menos una ruta por salida es transitable de principio a fin cargando al robot, y otra con el robot siguiendo.
 - Siempre debe haber atajos para perseguidores.
-- Cada jugador recibe salidas con tiempos de trayecto comparables.
+- El recorrido es casi laberíntico: subidas, bajadas, desvíos y parkour, pero con puntos de referencia para orientarse.
+- **Misma dificultad para todas las salidas**: tiempo, número de saltos difíciles, desnivel, puntos de trampa y atajos comparables. `niveles` entrega una tabla con esos datos por salida.
 
-### Verificar los 5 minutos
+### Verificar los 3 minutos
 
 - Se mide desde que se reclama al robot hasta que se abre la salida, sin rivales, con el robot siguiendo y por la ruta más rápida conocida.
-- Objetivo por salida: **4:30-5:30** (A). La medición automática sirve de aviso; la válida es la de una persona jugando.
-- Orientación: a 5 m/s de media efectiva son **unos 1.500 m de recorrido**, no de ancho del mapa. Se consigue con plantas, rodeos y verticalidad.
+- Objetivo por salida: **2:45-3:15** (A). La medición automática sirve de aviso; la válida es la de una persona jugando.
+- Orientación: a 5 m/s de media efectiva son **unos 900 m de recorrido**, no de ancho del mapa. Se consigue con plantas, rodeos y verticalidad.
 - El mapa gris de la fase 1 es pequeño y no tiene que cumplir este tiempo. Se exige desde la fase 3.
 
 ## 5. Ejemplo

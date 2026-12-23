@@ -5,7 +5,7 @@ Los números marcados con **(A)** son iniciales y se ajustan jugando.
 
 ## 1. Concepto
 
-- **Género**: juego de fiesta 3D online, 2-4 jugadores (con bots de relleno). PC; Steam como objetivo provisional.
+- **Género**: juego de fiesta 3D online, 2-4 jugadores (con bots de relleno). PC (Steam).
 - **Cámara**: tercera persona por defecto, alternable a primera persona en cualquier momento, como en Minecraft o Roblox. La elección no da ventajas de reglas.
 - **Premisa**: hay **un solo robot**. Un jugador se lo lleva y los demás deben robárselo. Gana quien escapa con él por una de sus salidas.
 - **Gancho**: "Entre todos roban un robot. Solo uno se lo queda. Y el robot obedece a quien lo llama."
@@ -23,10 +23,10 @@ Los números marcados con **(A)** son iniciales y se ajustan jugando.
 
 | Concepto | Valor |
 |---|---|
-| Trayecto bóveda-salida, sin enemigos | **5 min** de referencia (A), medido en todas las salidas |
-| Ronda con enemigos | unos 10 min (A) |
-| Emergencia: todas las salidas activas sirven a cualquiera | minuto 12 (A) |
-| Final forzado: sin escape, el poseedor gana 1 punto | minuto 15 (A) |
+| Trayecto bóveda-salida, sin enemigos | **3 min** de referencia (A), medido en todas las salidas |
+| Ronda con enemigos | unos 6 min (A) |
+| Emergencia: todas las salidas activas sirven a cualquiera | minuto 8 (A) |
+| Final forzado: sin escape, el poseedor gana 1 punto | minuto 10 (A) |
 | Partida | 3 rondas (A) |
 
 La emergencia y el final forzado evitan rondas interminables.
@@ -121,7 +121,7 @@ El cómplice gana más si traiciona a tiempo, y el poseedor gana más si se libr
 | Riesgo | Respuesta |
 |---|---|
 | El 3D cuesta más que el 2D | Prototipo gris hasta validar la diversión; arte sencillo y modular |
-| Un trayecto de 5 min exige un mapa grande y vacío | Rutas verticales y sinuosas que se cruzan; medirlo antes de decorar |
+| Un trayecto de 3 min puede exigir un mapa grande y vacío | Rutas verticales y sinuosas que se cruzan; medirlo antes de decorar |
 | El robot se atasca en 3D | Rutas navegables marcadas, enlaces de salto y paso a Espera |
 | Desincronización online | El anfitrión decide el robot, las salidas y los puntos |
 | Interruptor dominante o irrelevante | Medir usos y éxito por ronda y ajustar |
