@@ -1,0 +1,102 @@
+# Contrato entre sistemas (F1)
+
+Solo lo cambia el orquestador. Las firmas son obligatorias; el interior es libre.
+
+## Flujo
+
+1. Escena principal: `interfaz/menu.tscn`. Llama a `Red.crear_partida()` o `Red.unirse(ip)`.
+2. Con `Red.partida_iniciada`, el menú cambia a `partida/partida.tscn`.
+3. `Partida` instancia `mapas/mapa_gris.tscn`, el robot y `interfaz/hud.tscn`, conecta las señales de `Red` y llama a `Red.avisar_listo()`.
+4. El anfitrión recibe `jugador_listo(id)` (también el suyo), crea al jugador, avisa a todos y envía al nuevo el evento `instantanea` con todo el estado.
+5. Con `Red.partida_terminada(motivo)`, el menú vuelve y muestra el motivo. El cambio de escena lo hace `Partida`, que guarda el motivo en `Red.ultimo_motivo: String`.
+
+## `Red` (autoload, agente red)
+
+La base de `red/red.gd` define métodos y señales. Se conservan todas las firmas. Sin conexión se comporta como anfitrión local con id 1.
+
+- `solicitar(accion)`: llega al anfitrión como `solicitud_recibida(id, accion)`, con el id del remitente real.
+- `difundir_evento` y `enviar_evento_a`: solo el anfitrión; fiables y ordenados. `difundir_evento` también lo recibe el propio anfitrión.
+- `enviar_estado_jugador`: lo envía el dueño; lo reciben los demás. No fiable; descarta lo antiguo.
+- `enviar_estado_robot`: solo el anfitrión; lo reciben los clientes.
+- Quien envía estados respeta `Valores.ENVIOS_POR_SEGUNDO`. La interpolación es de `Jugador` y `Robot`.
+- Nadie recibe eventos ni estados de partida antes de haber llamado a `avisar_listo()`.
+- Argumentos tras `--`: `--anfitrion`, `--unirse=IP`, `--puerto=N`, `--latencia=MS` (retardo de ida simulado en todo mensaje de juego). Se procesan cuando la escena principal ya está lista.
+
+## Jugabilidad
+
+- `jugador/jugador.tscn`: raíz `CharacterBody3D`, `class_name Jugador`, grupo `jugadores`. Expone `id_jugador: int`, `es_local: bool`, `ordenes: OrdenesJugador`, `cargando: bool`, `aturdido: bool`, `obtener_estado_red() -> Dictionary` y `aplicar_estado_red(estado: Dictionary) -> void`. Origen en los pies.
+- `robot/robot.tscn`: raíz `CharacterBody3D`, `class_name Robot`, grupo `robot`. Expone `maquina: MaquinaRobot`, `estado`, `poseedor_id` y los mismos dos métodos de red. Origen en los pies.
+- `partida/partida.tscn`: raíz `Node3D`, `class_name Partida`, grupo `partida`. Expone `robot: Robot` y `jugadores: Dictionary` (id → Jugador).
+- Un golpe al jugador llega como evento; la instancia dueña de la víctima aplica el empuje.
+- Si el poseedor o llamador se va, el robot queda en Espera.
+
+### `MaquinaRobot` (`robot/maquina_robot.gd`)
+
+`extends RefCounted`, sin nodos ni red. Los métodos devuelven `false` y no cambian nada si la transición no es válida.
+
+```gdscript
+signal estado_cambiado(anterior: Tipos.EstadoRobot, nuevo: Tipos.EstadoRobot)
+signal llamada_resuelta(llamador_id: int, resultado: Tipos.ResultadoLlamada)
+var estado: Tipos.EstadoRobot        # inicial: BOVEDA
+var poseedor_id: int                 # NADIE salvo en SIGUIENDO y CARGADO
+var llamador_id: int                 # NADIE salvo en LLAMADO
+func abrir_boveda() -> bool          # BOVEDA -> ESPERA
+func reclamar(id: int) -> bool       # ESPERA o APAGADO -> SIGUIENDO
+func apagar() -> bool                # ESPERA, SIGUIENDO o LLAMADO -> APAGADO
+func cargar(id: int) -> bool         # ESPERA, SIGUIENDO, LLAMADO o APAGADO -> CARGADO
+func soltar(id: int) -> bool         # CARGADO por id -> APAGADO
+func iniciar_llamada(id: int) -> bool
+func golpear_robot() -> bool         # SIGUIENDO o LLAMADO -> CONFUNDIDO
+func golpear_jugador(id: int) -> bool # CARGADO por id -> APAGADO
+func llegar_a_llamador() -> bool     # LLAMADO -> SIGUIENDO al llamador
+func perder_seguimiento() -> bool    # SIGUIENDO -> ESPERA
+func retirar_jugador(id: int) -> void # se fue: libera robot (ESPERA) y anula su aviso
+func avanzar(delta: float) -> void   # avisos, llamada maxima y confusion
+```
+
+Llamadas:
+- `iniciar_llamada` abre un aviso y no cambia el estado. Devuelve `false` en BOVEDA, si llama el poseedor o si ese jugador ya tiene un aviso o es el llamador actual.
+- Al vencer el aviso: ESPERA o SIGUIENDO → LLAMADO con `EXITO`. APAGADO, CARGADO, CONFUNDIDO, o si el llamador ya es el poseedor → `FALLIDA`.
+- En cuanto hay dos avisos a la vez y el robot está en ESPERA o SIGUIENDO → CONFUNDIDO; ambos se resuelven con `CONFUSION`.
+- Una llamada de otro jugador con el robot ya LLAMADO → CONFUNDIDO de inmediato; ambas llamadas acaban en `CONFUSION`.
+- Los tiempos y recargas vienen de `Valores`. La distancia, la recarga y los 0,5 s de apagar los valida `Partida`.
+
+### `Recargas` (`partida/recargas.gd`)
+
+`class_name Recargas extends RefCounted`: `disponible(id: int, accion: Tipos.Accion) -> bool`, `gastar(id: int, accion: Tipos.Accion) -> void`, `restante(id: int, accion: Tipos.Accion) -> float`, `avanzar(delta: float) -> void`. Solo LLAMAR y GOLPEAR tienen recarga; se gasta al iniciar una acción aceptada.
+
+### Controles (acciones ya definidas en `project.godot`)
+
+| Acción | Tecla | Uso |
+|---|---|---|
+| `adelante`, `atras`, `izquierda`, `derecha` | WASD | Moverse |
+| `saltar` | Espacio | Saltar |
+| `cargar` | E | Cargar, o soltar si ya carga |
+| `robot` | Q | En Espera o Apagado: reclamar. En Siguiendo o Llamado: apagar |
+| `llamar` | F | Interruptor |
+| `golpear` | Clic izquierdo | Golpear |
+| `camara` | V | Primera o tercera persona |
+| `pausa` | Esc | Liberar o capturar el ratón |
+
+Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado es inmediato. Un golpe recibido o alejarse cancela ese tiempo.
+
+## Mapa (agente niveles)
+
+`mapas/mapa_gris.tscn`: raíz `Node3D`, `class_name Mapa`.
+
+- Cuatro `Marker3D` o más en el grupo `aparicion_jugador` y uno en `aparicion_robot`. Están a ras de suelo.
+- Un `NavigationRegion3D` con la malla ya generada y guardada, para un agente de radio 0,4 y altura 1,2.
+- `NavigationLink3D` para saltos (grupo `enlace_salto`) y trepadas (grupo `enlace_trepar`), con extremos sobre la malla. El robot los recorre por su cuenta.
+- Suelo y muros en la capa 1; superficies trepables, además, en la 4.
+- Un `Area3D` en el grupo `fuera_del_mapa` cubre las caídas. `Partida` devuelve lo caído a una aparición; el robot vuelve en Espera.
+- Luz y entorno incluidos.
+
+## Interfaz
+
+`interfaz/hud.tscn`: raíz `CanvasLayer`. Escucha `Eventos`; el id local es `Red.id_local()`. No depende de `Partida`.
+
+## Pruebas
+
+    ../Godot_v4.7.1-stable_win64_console.exe --headless --path . --script res://pruebas/ejecutar.gd
+
+Las pruebas de red lanzan dos procesos con los argumentos de `Red`.

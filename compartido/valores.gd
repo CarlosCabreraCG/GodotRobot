@@ -1,0 +1,45 @@
+class_name Valores
+extends RefCounted
+## Valores ajustables. Las reglas estan en DISENO.md.
+
+# Jugador
+const VELOCIDAD_JUGADOR: float = 7.0
+const FACTOR_CARGANDO: float = 0.65
+const GRAVEDAD: float = 20.0
+const IMPULSO_SALTO: float = 8.0
+const IMPULSO_SALTO_CARGANDO: float = 6.5
+const ALTURA_JUGADOR: float = 1.8
+const RADIO_JUGADOR: float = 0.4
+
+# Robot
+const VELOCIDAD_ROBOT_SIGUIENDO: float = 7.0
+const VELOCIDAD_ROBOT_LLAMADO: float = 10.0
+const VELOCIDAD_ROBOT_CONFUNDIDO: float = 4.0
+const ALTURA_ROBOT: float = 1.2
+const RADIO_ROBOT: float = 0.35
+const DISTANCIA_PERDER_ROBOT: float = 25.0
+const DISTANCIA_LLEGADA_LLAMADA: float = 2.0
+const DISTANCIA_INTERACCION: float = 2.0
+const DURACION_APAGAR: float = 0.5
+const DURACION_LLAMADA_MAXIMA: float = 20.0
+const DURACION_CONFUSION: float = 4.0
+
+# Herramientas
+const RECARGA_INTERRUPTOR: float = 40.0
+const DURACION_AVISO_LLAMADA: float = 1.5
+const ALCANCE_GOLPE: float = 2.0
+const RECARGA_GOLPE: float = 1.5
+const DURACION_ATURDIMIENTO: float = 0.6
+const EMPUJE_GOLPE: float = 7.0
+
+# Red
+const PUERTO: int = 24567
+const MAXIMO_JUGADORES: int = 4
+const ENVIOS_POR_SEGUNDO: float = 20.0
+
+# Capas de fisica (valor de bits)
+const CAPA_MUNDO: int = 1
+const CAPA_JUGADORES: int = 2
+const CAPA_ROBOT: int = 4
+const CAPA_TREPABLE: int = 8
+const CAPA_ZONAS: int = 16

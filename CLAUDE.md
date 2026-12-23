@@ -1,6 +1,6 @@
 # GodotRobot: reglas comunes
 
-Juego de fiesta 3D online en Godot 4.7 (GDScript). Lee `DISENO.md` (reglas), `ADICIONAL.md` (parkour y mapa) y `FASES.md` (fase actual) antes de trabajar.
+Juego de fiesta 3D online en Godot 4.7 (GDScript). Lee `DISENO.md` (reglas), `ADICIONAL.md` (parkour y mapa) y `FASES.md` (fase actual) y `compartido/CONTRATO.md` (interfaces) antes de trabajar.
 
 ## Reparto
 
@@ -32,6 +32,8 @@ El ejecutable de consola está en la carpeta superior:
 
     ../Godot_v4.7.1-stable_win64_console.exe --headless --path . --quit-after 60
 
+- Tras clonar o añadir un `class_name`, ejecuta antes `--headless --path . --import`. Si otro agente importa a la vez y falla, espera y reintenta.
+- Al trabajar en paralelo puede haber errores de carpetas ajenas a medio escribir: no los arregles, distínguelos de los tuyos.
 - El usuario suele tener el editor abierto: no lo cierres. Avisa en la entrega de las escenas modificadas para que las recargue.
 - Cierra solo las instancias que tú hayas iniciado.
 - Mueve cada `.uid` y `.import` junto con su archivo. No edites `.godot/`.

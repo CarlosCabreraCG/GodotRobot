@@ -4,8 +4,8 @@ Una fase no empieza hasta cumplir los criterios de la anterior. El orquestador a
 
 | Fase | Estado |
 |---|---|
-| F0 Base | Pendiente |
-| F1 Prototipo gris online | Pendiente |
+| F0 Base | En curso |
+| F1 Prototipo gris online | En curso |
 | F2 Partida completa | Pendiente |
 | F3 Bots y fábrica | Pendiente |
 | F4 Arte, sonido y personalidad | Pendiente |
