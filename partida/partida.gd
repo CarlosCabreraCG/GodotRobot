@@ -1,0 +1,397 @@
+class_name Partida
+extends Node3D
+## Une mapa, jugadores, robot y red. El anfitrion valida las solicitudes y difunde
+## eventos; todas las instancias, tambien la suya, aplican los cambios al recibirlos.
+
+const ESCENA_MAPA: String = "res://mapas/mapa_gris.tscn"
+const ESCENA_HUD: String = "res://interfaz/hud.tscn"
+const ESCENA_MENU: String = "res://interfaz/menu.tscn"
+const EscenaJugador: PackedScene = preload("res://jugador/jugador.tscn")
+const EscenaRobot: PackedScene = preload("res://robot/robot.tscn")
+
+const _ALTURA_APARICION: float = 0.05
+## Margen de alcance para clientes: el anfitrion ve su posicion con retraso.
+const _TOLERANCIA_CLIENTE: float = 0.75
+## Coseno del medio angulo del golpe (60 grados a cada lado).
+const _COSENO_GOLPE: float = 0.5
+
+var robot: Robot
+## id -> Jugador
+var jugadores: Dictionary = {}
+
+var _recargas: Recargas = Recargas.new()
+## Solo anfitrion. id -> {"accion": APAGAR o CARGAR, "restante": segundos}, por orden de inicio.
+var _apagados: Dictionary = {}
+var _tiempo_envio: float = 0.0
+## Ultimo [estado, poseedor] anunciado en Eventos.robot_cambio.
+var _robot_anunciado: Array = []
+
+
+func _ready() -> void:
+	add_to_group(&"partida")
+	add_child((load(ESCENA_MAPA) as PackedScene).instantiate())
+	robot = EscenaRobot.instantiate()
+	robot.jugadores = jugadores
+	add_child(robot)
+	robot.colocar(_aparicion_robot())
+	add_child((load(ESCENA_HUD) as PackedScene).instantiate())
+
+	Red.jugador_listo.connect(_al_estar_listo)
+	Red.jugador_salio.connect(_al_salir_jugador)
+	Red.solicitud_recibida.connect(_al_recibir_solicitud)
+	Red.evento_recibido.connect(_al_recibir_evento)
+	Red.estado_jugador_recibido.connect(_al_recibir_estado_jugador)
+	Red.estado_robot_recibido.connect(robot.aplicar_estado_red)
+	Red.partida_terminada.connect(_al_terminar)
+	if Red.es_anfitrion():
+		robot.maquina.estado_cambiado.connect(_al_cambiar_robot)
+		robot.maquina.llamada_resuelta.connect(_al_resolver_llamada)
+		for zona: Node in get_tree().get_nodes_in_group(&"fuera_del_mapa"):
+			(zona as Area3D).body_entered.connect(_al_caer)
+		# La F1 no tiene boveda. El estado inicial llega con la instantanea.
+		robot.maquina.abrir_boveda()
+	Red.avisar_listo()
+
+
+func _physics_process(delta: float) -> void:
+	if Red.es_anfitrion():
+		_recargas.avanzar(delta)
+		_avanzar_apagados(delta)
+		robot.maquina.avanzar(delta)
+	_tiempo_envio += delta
+	var intervalo: float = 1.0 / Valores.ENVIOS_POR_SEGUNDO
+	if _tiempo_envio >= intervalo - 0.001:
+		_tiempo_envio = maxf(_tiempo_envio - intervalo, 0.0)
+		_enviar_estados()
+
+
+func _enviar_estados() -> void:
+	var local: Jugador = jugadores.get(Red.id_local())
+	if local != null:
+		Red.enviar_estado_jugador(local.obtener_estado_red())
+	if Red.es_anfitrion() and robot.estado != Tipos.EstadoRobot.CARGADO:
+		Red.enviar_estado_robot(robot.obtener_estado_red())
+
+
+# --- Entrada local ---
+
+func _unhandled_input(evento: InputEvent) -> void:
+	var local: Jugador = jugadores.get(Red.id_local())
+	if local == null:
+		return
+	if evento.is_action_pressed(&"golpear"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Red.solicitar(Tipos.Accion.GOLPEAR)
+	elif evento.is_action_pressed(&"cargar"):
+		Red.solicitar(Tipos.Accion.SOLTAR if local.cargando else Tipos.Accion.CARGAR)
+	elif evento.is_action_pressed(&"robot"):
+		match robot.estado:
+			Tipos.EstadoRobot.ESPERA, Tipos.EstadoRobot.APAGADO:
+				Red.solicitar(Tipos.Accion.RECLAMAR)
+			Tipos.EstadoRobot.SIGUIENDO, Tipos.EstadoRobot.LLAMADO:
+				Red.solicitar(Tipos.Accion.APAGAR)
+	elif evento.is_action_pressed(&"llamar"):
+		Red.solicitar(Tipos.Accion.LLAMAR)
+
+
+# --- Reglas en el anfitrion ---
+
+func _al_recibir_solicitud(id: int, accion: Tipos.Accion) -> void:
+	var jugador: Jugador = jugadores.get(id)
+	if jugador == null or jugador.aturdido:
+		return
+	var maquina: MaquinaRobot = robot.maquina
+	match accion:
+		Tipos.Accion.RECLAMAR:
+			if _alcanza_robot(jugador):
+				maquina.reclamar(id)
+		Tipos.Accion.APAGAR:
+			if maquina.encendido() and _alcanza_robot(jugador):
+				_iniciar_apagado(id, accion)
+		Tipos.Accion.CARGAR:
+			if not _alcanza_robot(jugador):
+				return
+			if maquina.encendido():
+				_iniciar_apagado(id, accion)
+			else:
+				maquina.cargar(id)
+		Tipos.Accion.SOLTAR:
+			maquina.soltar(id)
+		Tipos.Accion.LLAMAR:
+			_llamar(id)
+		Tipos.Accion.GOLPEAR:
+			_golpear(jugador)
+
+
+func _al_alcance(jugador: Jugador, pies: Vector3, altura: float, alcance: float) -> bool:
+	var limite: float = alcance if jugador.es_local else alcance + _TOLERANCIA_CLIENTE
+	return (jugador.posicion_confirmada().distance_to(pies) <= limite
+			and jugador.ve_libre(pies, altura))
+
+
+func _alcanza_robot(jugador: Jugador) -> bool:
+	return _al_alcance(jugador, robot.global_position, Valores.ALTURA_ROBOT, Valores.DISTANCIA_INTERACCION)
+
+
+func _llamar(id: int) -> void:
+	if not _recargas.disponible(id, Tipos.Accion.LLAMAR) or not robot.maquina.iniciar_llamada(id):
+		return
+	_gastar(id, Tipos.Accion.LLAMAR)
+	# Si ha chocado con otra llamada ya esta resuelta y no queda aviso que mostrar.
+	if robot.maquina.obtener_avisos().has(id):
+		Red.difundir_evento(&"aviso", {"id": id, "duracion": Valores.DURACION_AVISO_LLAMADA})
+
+
+## Un golpe al aire tambien gasta la recarga.
+func _golpear(atacante: Jugador) -> void:
+	var id: int = atacante.id_jugador
+	if not _recargas.disponible(id, Tipos.Accion.GOLPEAR) or _carga(id):
+		return
+	_gastar(id, Tipos.Accion.GOLPEAR)
+	var victima: int = Tipos.NADIE
+	var al_robot: bool = false
+	var mejor: float = INF
+	for otro: Jugador in jugadores.values():
+		if otro == atacante:
+			continue
+		var valor: float = _valorar_golpe(atacante, otro.posicion_confirmada(), Valores.ALTURA_JUGADOR)
+		if valor < mejor:
+			mejor = valor
+			victima = otro.id_jugador
+	if robot.estado == Tipos.EstadoRobot.SIGUIENDO or robot.estado == Tipos.EstadoRobot.LLAMADO:
+		if _valorar_golpe(atacante, robot.global_position, Valores.ALTURA_ROBOT) < mejor:
+			al_robot = true
+			victima = Tipos.NADIE
+	var direccion: Vector3 = atacante.direccion_vista()
+	if al_robot:
+		robot.maquina.golpear_robot()
+	elif victima != Tipos.NADIE:
+		var separacion: Vector3 = (jugadores[victima] as Jugador).posicion_confirmada() \
+				- atacante.posicion_confirmada()
+		separacion.y = 0.0
+		if separacion.length() > 0.1:
+			direccion = separacion.normalized()
+		# Antes de empujarlo, para que el robot caiga donde estaba.
+		robot.maquina.golpear_jugador(victima)
+		_terminar_apagado(victima, false)
+	Red.difundir_evento(&"golpe", {"atacante": id, "victima": victima, "direccion": direccion})
+
+
+## Menor es mejor: premia lo cercano y centrado. INF si no lo alcanza.
+func _valorar_golpe(atacante: Jugador, pies: Vector3, altura: float) -> float:
+	if not _al_alcance(atacante, pies, altura, Valores.ALCANCE_GOLPE):
+		return INF
+	var separacion: Vector3 = pies - atacante.posicion_confirmada()
+	separacion.y = 0.0
+	var centrado: float = 1.0
+	if separacion.length() > 0.1:
+		centrado = separacion.normalized().dot(atacante.direccion_vista())
+	return INF if centrado < _COSENO_GOLPE else separacion.length() * (2.0 - centrado)
+
+
+func _gastar(id: int, accion: Tipos.Accion) -> void:
+	_recargas.gastar(id, accion)
+	Red.enviar_evento_a(id, &"recarga", {"accion": accion, "duracion": _recargas.duracion(accion)})
+
+
+func _carga(id: int) -> bool:
+	return robot.estado == Tipos.EstadoRobot.CARGADO and robot.poseedor_id == id
+
+
+func _iniciar_apagado(id: int, accion: Tipos.Accion) -> void:
+	if _apagados.has(id):
+		return
+	_apagados[id] = {"accion": accion, "restante": Valores.DURACION_APAGAR}
+	Red.enviar_evento_a(id, &"apagado_iniciado", {"duracion": Valores.DURACION_APAGAR})
+
+
+func _terminar_apagado(id: int, completado: bool) -> void:
+	if _apagados.erase(id):
+		Red.enviar_evento_a(id, &"apagado_terminado", {"completado": completado})
+
+
+## Si dos terminan en el mismo paso gana quien empezo antes.
+func _avanzar_apagados(delta: float) -> void:
+	var maquina: MaquinaRobot = robot.maquina
+	for id: int in _apagados.keys():
+		var apagado: Dictionary = _apagados[id]
+		var quiere_cargar: bool = apagado["accion"] == Tipos.Accion.CARGAR
+		apagado["restante"] -= delta
+		if not _alcanza_robot(jugadores[id]):
+			_terminar_apagado(id, false)
+		elif maquina.encendido():
+			if apagado["restante"] <= 0.0:
+				_terminar_apagado(id, maquina.cargar(id) if quiere_cargar else maquina.apagar())
+		else:
+			# Otro lo apago antes: quien queria cargarlo ya puede hacerlo.
+			_terminar_apagado(id, quiere_cargar and maquina.cargar(id))
+
+
+func _al_cambiar_robot(_anterior: Tipos.EstadoRobot, _nuevo: Tipos.EstadoRobot) -> void:
+	Red.difundir_evento(&"robot", _datos_robot())
+
+
+func _al_resolver_llamada(id: int, resultado: Tipos.ResultadoLlamada) -> void:
+	Red.difundir_evento(&"llamada", {"id": id, "resultado": resultado})
+
+
+func _datos_robot() -> Dictionary:
+	return {"estado": robot.estado, "poseedor": robot.poseedor_id,
+			"llamador": robot.maquina.llamador_id, "posicion": robot.global_position}
+
+
+func _al_caer(cuerpo: Node3D) -> void:
+	if cuerpo == robot:
+		_devolver_robot()
+	elif cuerpo is Jugador and jugadores.get(cuerpo.id_jugador) == cuerpo:
+		var jugador: Jugador = cuerpo
+		if _carga(jugador.id_jugador):
+			_devolver_robot()
+		var marca: Transform3D = _aparicion_jugador(jugador.indice)
+		Red.difundir_evento(&"reaparicion", {"id": jugador.id_jugador, "posicion": marca.origin,
+				"giro": marca.basis.get_euler().y, "serie": jugador.serie + 1})
+
+
+func _devolver_robot() -> void:
+	robot.maquina.devolver_a_espera()
+	robot.colocar(_aparicion_robot())
+
+
+# --- Altas y bajas en el anfitrion ---
+
+func _al_estar_listo(id: int) -> void:
+	var usados: Array = jugadores.values().map(func(otro: Jugador) -> int: return otro.indice)
+	var indice: int = 0
+	while usados.has(indice):
+		indice += 1
+	var marca: Transform3D = _aparicion_jugador(indice)
+	Red.difundir_evento(&"alta", {"id": id, "indice": indice, "posicion": marca.origin,
+			"giro": marca.basis.get_euler().y, "serie": 0})
+	Red.enviar_evento_a(id, &"instantanea", _instantanea())
+
+
+func _al_salir_jugador(id: int) -> void:
+	_apagados.erase(id)
+	_recargas.retirar_jugador(id)
+	# Con el jugador aun presente, para que el robot caiga donde lo llevaba.
+	robot.maquina.retirar_jugador(id)
+	Red.difundir_evento(&"baja", {"id": id})
+
+
+func _instantanea() -> Dictionary:
+	var altas: Array[Dictionary] = []
+	for jugador: Jugador in jugadores.values():
+		altas.append({"id": jugador.id_jugador, "indice": jugador.indice, "serie": jugador.serie,
+				"posicion": jugador.posicion_confirmada(), "giro": jugador.ordenes.giro})
+	return {"jugadores": altas, "robot": _datos_robot(), "avisos": robot.maquina.obtener_avisos()}
+
+
+# --- Eventos en todas las instancias ---
+
+func _al_recibir_evento(nombre: StringName, datos: Dictionary) -> void:
+	match nombre:
+		&"alta":
+			_dar_de_alta(datos)
+		&"baja":
+			_dar_de_baja(datos["id"])
+		&"instantanea":
+			_aplicar_instantanea(datos)
+		&"robot":
+			_aplicar_robot(datos)
+		&"aviso":
+			Eventos.aviso_llamada.emit(datos["id"], datos["duracion"])
+		&"llamada":
+			Eventos.llamada_resuelta.emit(datos["id"], datos["resultado"])
+		&"golpe":
+			_aplicar_golpe(datos)
+		&"reaparicion":
+			var caido: Jugador = jugadores.get(datos["id"])
+			if caido != null:
+				caido.colocar(datos["posicion"], datos["giro"], datos["serie"])
+		&"recarga":
+			Eventos.recarga_iniciada.emit(datos["accion"], datos["duracion"])
+		&"apagado_iniciado":
+			Eventos.apagado_iniciado.emit(datos["duracion"])
+		&"apagado_terminado":
+			Eventos.apagado_terminado.emit(datos["completado"])
+
+
+## El nuevo recibe su alta y despues la instantanea: la repeticion no hace nada.
+func _dar_de_alta(datos: Dictionary) -> void:
+	var id: int = datos["id"]
+	if jugadores.has(id):
+		return
+	var jugador: Jugador = EscenaJugador.instantiate()
+	jugador.configurar(id, datos["indice"], id == Red.id_local())
+	jugadores[id] = jugador
+	add_child(jugador)
+	jugador.colocar(datos["posicion"], datos["giro"], datos["serie"])
+
+
+func _dar_de_baja(id: int) -> void:
+	var jugador: Jugador = jugadores.get(id)
+	if jugador != null:
+		jugadores.erase(id)
+		jugador.queue_free()
+
+
+func _aplicar_instantanea(datos: Dictionary) -> void:
+	var presentes: Array[int] = []
+	for alta: Dictionary in datos["jugadores"]:
+		presentes.append(alta["id"])
+		_dar_de_alta(alta)
+	for id: int in jugadores.keys():
+		if not presentes.has(id):
+			_dar_de_baja(id)
+	if not Red.es_anfitrion():
+		robot.colocar(datos["robot"]["posicion"])
+	_aplicar_robot(datos["robot"])
+	for id: int in datos["avisos"]:
+		Eventos.aviso_llamada.emit(id, datos["avisos"][id])
+
+
+func _aplicar_robot(datos: Dictionary) -> void:
+	# El anfitrion ya lo cambio en su maquina.
+	if not Red.es_anfitrion():
+		robot.sincronizar(datos["estado"], datos["poseedor"], datos["llamador"], datos["posicion"])
+	for jugador: Jugador in jugadores.values():
+		jugador.cargando = (datos["estado"] == Tipos.EstadoRobot.CARGADO
+				and datos["poseedor"] == jugador.id_jugador)
+	var anuncio: Array = [datos["estado"], datos["poseedor"]]
+	if anuncio != _robot_anunciado:
+		_robot_anunciado = anuncio
+		Eventos.robot_cambio.emit(datos["estado"], datos["poseedor"])
+
+
+func _aplicar_golpe(datos: Dictionary) -> void:
+	var atacante: Jugador = jugadores.get(datos["atacante"])
+	var victima: Jugador = jugadores.get(datos["victima"])
+	if atacante != null:
+		atacante.animar_golpe()
+	if victima != null:
+		victima.recibir_golpe(datos["direccion"])
+		Eventos.jugador_golpeado.emit(datos["atacante"], datos["victima"])
+
+
+func _al_recibir_estado_jugador(id: int, estado: Dictionary) -> void:
+	var jugador: Jugador = jugadores.get(id)
+	if jugador != null:
+		jugador.aplicar_estado_red(estado)
+
+
+func _al_terminar(motivo: String) -> void:
+	Red.ultimo_motivo = motivo
+	get_tree().change_scene_to_file(ESCENA_MENU)
+
+
+# --- Apariciones ---
+
+func _aparicion_jugador(indice: int) -> Transform3D:
+	var marcas: Array[Node] = get_tree().get_nodes_in_group(&"aparicion_jugador")
+	return (marcas[indice % marcas.size()] as Node3D).global_transform.translated(
+			Vector3.UP * _ALTURA_APARICION)
+
+
+func _aparicion_robot() -> Vector3:
+	return (get_tree().get_first_node_in_group(&"aparicion_robot") as Node3D).global_position \
+			+ Vector3.UP * _ALTURA_APARICION

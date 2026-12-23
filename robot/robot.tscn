@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://robot/robot.gd" id="1"]
+[ext_resource type="Script" path="res://robot/visual_robot.gd" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="BoxMesh" id="torso"]
+size = Vector3(0.5, 0.42, 0.36)
+
+[sub_resource type="BoxMesh" id="cabeza"]
+size = Vector3(0.56, 0.38, 0.44)
+
+[sub_resource type="BoxMesh" id="pantalla"]
+size = Vector3(0.46, 0.26, 0.04)
+
+[sub_resource type="SphereMesh" id="ojo"]
+radius = 0.06
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="antena"]
+top_radius = 0.015
+bottom_radius = 0.015
+height = 0.12
+
+[sub_resource type="BoxMesh" id="brazo"]
+size = Vector3(0.1, 0.36, 0.1)
+
+[sub_resource type="BoxMesh" id="pierna"]
+size = Vector3(0.14, 0.28, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="oscuro"]
+albedo_color = Color(0.12, 0.13, 0.16, 1)
+
+[node name="Robot" type="CharacterBody3D"]
+collision_layer = 4
+floor_snap_length = 0.3
+script = ExtResource("1")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("forma")
+
+[node name="Agente" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.4
+target_desired_distance = 0.5
+path_max_distance = 3.0
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Modelo" type="Node3D" parent="Visual"]
+
+[node name="Torso" type="MeshInstance3D" parent="Visual/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+mesh = SubResource("torso")
+
+[node name="Cabeza" type="Node3D" parent="Visual/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="Caja" type="MeshInstance3D" parent="Visual/Modelo/Cabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("cabeza")
+
+[node name="Pantalla" type="MeshInstance3D" parent="Visual/Modelo/Cabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.22)
+material_override = SubResource("oscuro")
+mesh = SubResource("pantalla")
+
+[node name="OjoIzquierdo" type="MeshInstance3D" parent="Visual/Modelo/Cabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.21, -0.23)
+mesh = SubResource("ojo")
+
+[node name="OjoDerecho" type="MeshInstance3D" parent="Visual/Modelo/Cabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.21, -0.23)
+mesh = SubResource("ojo")
+
+[node name="Antena" type="MeshInstance3D" parent="Visual/Modelo/Cabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+material_override = SubResource("oscuro")
+mesh = SubResource("antena")
+
+[node name="Bombilla" type="MeshInstance3D" parent="Visual/Modelo/Cabeza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+mesh = SubResource("ojo")
+
+[node name="BrazoIzquierdo" type="Node3D" parent="Visual/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 0.62, 0)
+
+[node name="Malla" type="MeshInstance3D" parent="Visual/Modelo/BrazoIzquierdo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+mesh = SubResource("brazo")
+
+[node name="BrazoDerecho" type="Node3D" parent="Visual/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 0.62, 0)
+
+[node name="Malla" type="MeshInstance3D" parent="Visual/Modelo/BrazoDerecho"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+mesh = SubResource("brazo")
+
+[node name="PiernaIzquierda" type="Node3D" parent="Visual/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.27, 0)
+
+[node name="Malla" type="MeshInstance3D" parent="Visual/Modelo/PiernaIzquierda"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+material_override = SubResource("oscuro")
+mesh = SubResource("pierna")
+
+[node name="PiernaDerecha" type="Node3D" parent="Visual/Modelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.27, 0)
+
+[node name="Malla" type="MeshInstance3D" parent="Visual/Modelo/PiernaDerecha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
+material_override = SubResource("oscuro")
+mesh = SubResource("pierna")
