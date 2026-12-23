@@ -24,7 +24,7 @@ Si el robot no puede continuar, pasa a Espera. Hay que volver a buscarlo, y cual
 
 | Elemento | Jugador | Robot | Decisión que crea |
 |---|---|---|---|
-| **Puerta** | La abre o cierra; cerrada bloquea 10 s | No puede abrirla | Cortar el paso o quedar separado del robot |
+| **Puerta** | La cierra; bloquea 10 s y se abre sola | No puede abrirla | Cortar el paso o quedar separado del robot |
 | **Cinta** | Lo empuja; su dirección se invierte con una palanca | Lo empuja | Ganar velocidad o entregar el robot |
 | **Vapor** | Reduce la visión; se activa 5 s con una válvula | Lo ralentiza | Esconderse o perder al robot |
 

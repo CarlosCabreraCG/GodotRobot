@@ -31,4 +31,16 @@ signal escape_cancelado
 signal ronda_terminada(fin: Tipos.FinRonda, protagonista_id: int, ganados: Dictionary, totales: Dictionary)
 ## Ids de mayor a menor puntuacion y totales. Los empates comparten puesto.
 signal partida_acabada(orden: Array[int], totales: Dictionary)
+## --- F2.2 ---
+## En todas las instancias: quien escanea ve al robot y los demas lo ven a el.
+signal escaneo_iniciado(jugador_id: int, duracion: float)
+## Mecanismo que el jugador local puede accionar, o -1. "disponible" es falso durante su recarga.
+signal mecanismo_cercano(numero: int, tipo: StringName, disponible: bool)
+## Los pactos son secretos: solo se emiten en las instancias de sus dos miembros.
+signal pacto_propuesto(de_id: int, a_id: int, duracion: float)
+signal pacto_propuesta_cerrada(de_id: int, a_id: int)
+signal pacto_hecho(companero_id: int)
+signal pacto_terminado(companero_id: int, fin: Tipos.FinPacto)
+## Segundos en los que no puede volver a pactar con ese jugador.
+signal pacto_bloqueado(companero_id: int, duracion: float)
 @warning_ignore_restore("unused_signal")

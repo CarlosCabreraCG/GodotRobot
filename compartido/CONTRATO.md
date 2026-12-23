@@ -1,4 +1,4 @@
-# Contrato entre sistemas (hasta F2.1)
+# Contrato entre sistemas (hasta F2.2)
 
 Solo lo cambia el orquestador. Las firmas son obligatorias; el interior es libre.
 
@@ -124,6 +124,35 @@ Cargar un robot encendido también tarda los 0,5 s de apagarlo; si está Apagado
 - Tecla nueva: acción `usar` (R), mantener pulsada ante una palanca. Vale también si ya se mantenía al llegar o al quedar libre. Intro está reservada para que el anfitrión empiece o vuelva a la sala.
 - Si la bóveda sigue cerrada en el minuto 8, continúa `INFILTRACION`; al abrirse pasa directamente a `EMERGENCIA`. Si nadie la abre, la ronda acaba sin puntos en el minuto 10.
 - En `RESULTADO` y `FINAL` los jugadores se mueven, sin golpes ni acciones sobre el robot.
+
+## Movimiento, pactos y mecanismos (F2.2)
+
+Teclas nuevas: `deslizar` (Mayús, mantener), `escanear` (C), `pactar` (G). `usar` (R) también acciona mecanismos: `Partida` solicita `PALANCA_USAR` junto a una palanca de la bóveda y `ACCIONAR` junto a un mecanismo.
+
+### Parkour
+- Lo calcula la instancia dueña en `Jugador`, como el resto del movimiento. `ordenes.deslizar` es nueva y `estado_red` añade `postura: Tipos.Postura`.
+- Carrerilla: tras 1 s corriendo sin giros bruscos, el siguiente salto multiplica su velocidad horizontal.
+- Deslizarse: corriendo en el suelo; la cápsula baja a `ALTURA_DESLIZANDO` y no se levanta bajo un techo.
+- Trepar: en superficies de la capa 4, avanzando hacia ellas. Arriba se sube al borde.
+- Salto de pared: en el aire, tocando un muro no trepable, dentro de `MARGEN_SALTO_PARED`. No repite en el mismo muro sin tocar suelo u otro muro.
+- Aturdirse corta cualquiera de ellos.
+
+### Escaneo
+- El anfitrión lo valida en `SALA`, `PERSECUCION` y `EMERGENCIA`, y difunde `escaneo_iniciado`. El robot (para quien escanea) y el escáner (para los demás) se resaltan a través de las paredes.
+
+### Pactos
+- `partida/pactos.gd`, `class_name Pactos extends RefCounted`: reglas puras, solo en el anfitrión. Los eventos van con `enviar_evento_a` a los dos miembros y a nadie más.
+- `PACTAR`: con pacto, lo rompe; con una propuesta de alguien cercano, la acepta; si no, propone al más cercano sin pacto. No vale en `SALA`, `PREPARACION`, `RESULTADO` ni `FINAL`, ni con menos de 3 jugadores.
+- Los miembros no se golpean: el golpe pasa al siguiente objetivo posible.
+- Escape: la cuenta necesita 3 s mientras el cómplice esté dentro de la misma salida, y 5 s si no. Lo ya transcurrido se conserva; al cambiar se repite `escape_iniciado` con lo que queda. Puntos: 3 y 2 si el cómplice está dentro al terminar; si no, 4 y 0.
+
+### Mecanismos
+- `mapas/mecanismo.gd`, `class_name Mecanismo extends Node3D`, grupo `mecanismo`: `numero: int` único, `tipo: StringName` (`puerta`, `cinta`, `vapor`), `func puntos() -> Array[Vector3]` (a ras de suelo, desde donde se acciona), `func fijar(activo: bool, restante: float) -> void`, `func empuje_en(posicion: Vector3) -> Vector3` y `func vapor_en(posicion: Vector3) -> bool`.
+- `partida/mecanismos.gd` decide en el anfitrión quién acciona, duración y recarga, y difunde el estado. `instantanea` lo incluye. Cada ronda empiezan en reposo.
+- `activo` significa: puerta cerrada, cinta invertida o vapor saliendo. La puerta y el vapor vuelven solos al reposo.
+- Puerta: cerrada bloquea a jugadores y robot, y corta la navegación por ahí. No aplasta: si hay alguien en el hueco, `func despejado() -> bool` es falso y no se cierra.
+- Cinta: empuja a jugadores (lo aplica su dueño) y al robot encendido o apagado, no al que va en brazos.
+- Vapor: tapa la vista dentro y a través de la nube, y frena al robot.
 
 ## Red en la F2.1
 

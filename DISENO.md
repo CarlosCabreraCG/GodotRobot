@@ -85,7 +85,8 @@ Resalta al robot a través de las paredes durante 4 s (A) y revela tu posición 
 
 ## 5. Pactos
 
-- Disponibles con 3 o 4 jugadores. Dos jugadores pactan estando cerca; cada uno tiene un pacto como máximo.
+- Disponibles con 3 o 4 jugadores. Uno lo propone a menos de 3 m (A) y el otro lo acepta antes de 8 s (A), también cerca. Cada uno tiene un pacto como máximo.
+- Dura hasta que se rompe, se va un miembro o acaba la ronda.
 - El pacto solo es visible para sus dos miembros, que no se golpean mientras dure.
 - Si ambos están en la salida del poseedor, la cuenta atrás es de 3 s (A) en vez de 5.
 - Cualquiera puede romperlo al instante. Esos dos jugadores no pueden volver a pactar en 60 s (A).
